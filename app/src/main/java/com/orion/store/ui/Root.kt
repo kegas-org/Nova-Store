@@ -48,6 +48,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -112,7 +113,7 @@ fun OrionRoot(vm: MainViewModel) {
 @Composable
 private fun Home(vm: MainViewModel) {
     val s = LocalS.current; val d = LocalD.current
-    val (dock1Keys, dock2Keys) = remember(s.dock1Tabs, s.dock2Tabs) { s.resolvedDocks() }
+    val (dock1Keys, dock2Keys) = remember(s.dock1Tabs, s.dock2Tabs, s.dock2Enabled) { s.activeDocks() }
     val dock1 = remember(dock1Keys, s.hiddenTabs) { dock1Keys.mapNotNull { NAV_BY_KEY[it] }.filter { it.tab == Tab.ABOUT || it.tab.name.lowercase() !in s.hiddenTabs } }
     val dock2 = remember(dock2Keys, s.hiddenTabs) { dock2Keys.mapNotNull { NAV_BY_KEY[it] }.filter { it.tab != Tab.ABOUT && it.tab.name.lowercase() !in s.hiddenTabs } }
     val hasDock2 = s.dock2Enabled && dock2.isNotEmpty()
@@ -202,7 +203,7 @@ private fun Home(vm: MainViewModel) {
 @Composable
 private fun AiStarFace(vm: MainViewModel, modifier: Modifier = Modifier, lifted: Boolean = false) {
     val cs = MaterialTheme.colorScheme; val still = LocalS.current.calm
-    val spin = if (still) 0f else rememberInfiniteTransition(label = "star").animateFloat(0f, 360f, infiniteRepeatable(tween(14_000, easing = androidx.compose.animation.core.LinearEasing)), label = "spin").value
+    val spin by if (still) remember { mutableFloatStateOf(0f) } else rememberInfiniteTransition(label = "star").animateFloat(0f, 360f, infiniteRepeatable(tween(14_000, easing = androidx.compose.animation.core.LinearEasing)), label = "spin")
     val k by animateFloatAsState(if (lifted) 1.18f else 1f, MaterialTheme.motionScheme.fastSpatialSpec(), label = "lift")
     val src = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val starShape = MaterialShapes.Cookie9Sided.toShape()
@@ -361,13 +362,15 @@ private fun FloatingNav(vm: MainViewModel, dock1: List<NavItem>, dock2: List<Nav
     LaunchedEffect(dockIdx, s.calm) {
         if (s.calm) depth.snapTo(dockIdx.toFloat()) else depth.animateTo(dockIdx.toFloat(), depthSpec)
     }
-    val dockIndices = if (hasDock2) listOf(0, 1) else listOf(0)
+    // Flat layout draws only the dock in front; stacked keeps the parked one behind it.
+    val flatDock = hasDock2 && s.dockStyle == "flat"
+    val dockIndices = if (hasDock2 && !flatDock) listOf(0, 1) else listOf(dockIdx)
     Box(modifier.then(edge).then(slide).then(pillSwipe), contentAlignment = if (top) Alignment.TopCenter else Alignment.BottomCenter) {
         dockIndices.forEach { i ->
             val items = if (i == 1) dock2 else dock1
             val tight = items.size >= 6
             // t = 0f when i is completely in front; t = 1f when i is parked behind the front dock
-            val t = if (hasDock2) (if (i == 0) depth.value else 1f - depth.value) else 0f
+            val t = if (hasDock2 && !flatDock) (if (i == 0) depth.value else 1f - depth.value) else 0f
             val u = t.coerceIn(0f, 1f)
             val isFront = t < 0.5f
             val dir = if (top) 1f else -1f
@@ -521,7 +524,7 @@ fun Header(vm: MainViewModel) {
             } else SearchPill(vm, subtitle)
         }
         AnimatedVisibility(vm.storeUpdateAvailable) {
-            FilledTonalIconButton({ vm.fBypassed = false; vm.loadApps(true) }, shapes = IconButtonDefaults.shapes()) { Icon(Sym.SystemUpdate, stringResource(R.string.root_store_update)) }
+            FilledTonalIconButton({ vm.fBypassed = false; vm.set { it.copy(postponedStoreUpdateUntil = 0L) }; vm.loadApps(true) }, shapes = IconButtonDefaults.shapes()) { Icon(Sym.SystemUpdate, stringResource(R.string.root_store_update)) }
         }
         if (Device.isTv) TvBetaPill(vm)
         if (vm.tab == Tab.ABOUT) IconButton({ vm.haptic(H.LIGHT); vm.open(Overlay.GUIDE) }) { Icon(Sym.MenuBook, stringResource(R.string.guide_know_orion)) }
@@ -589,10 +592,13 @@ private fun SearchPill(vm: MainViewModel, scope: String) {
     var typed by remember { mutableStateOf(q) }
     LaunchedEffect(q) { if (q != typed) typed = q }
     LaunchedEffect(typed) { if (typed != q) { kotlinx.coroutines.delay(120); set(typed) } }
+    var searchFocused by remember { mutableStateOf(false) }
+    // The pill stays on screen under an app's page with its focus, so leaving Orion and coming back made Android raise the keyboard over the page.
+    val focusManager = LocalFocusManager.current
+    LaunchedEffect(vm.selectedApp != null) { if (vm.selectedApp != null && searchFocused) focusManager.clearFocus() }
     // Capped so the pill keeps a search bar's proportions on tablets and TVs instead of running across the whole store
     Row(Modifier.fillMaxWidth().widthIn(max = 680.dp).height(52.dp).clip(Pill).background(cs.surfaceContainerHigh).padding(start = 6.dp, end = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Logo(vm)
-        var searchFocused by remember { mutableStateOf(false) }
         BasicTextField(typed, { typed = it }, Modifier.weight(1f).onFocusChanged { st ->
             if (st.isFocused && !searchFocused) vm.sound(com.orion.store.platform.SoundEvent.SEARCH_ACTIVATE)
             searchFocused = st.isFocused
@@ -656,7 +662,7 @@ private fun AnnouncementButton(vm: MainViewModel) {
             val still = LocalS.current.calm
             BadgedBox({ if (unread) {
                 // The pulse only runs while unread and animations are active: an idle infinite transition still ticks every frame.
-                val pulse = if (still) 1f else rememberInfiniteTransition(label = "pulse").animateFloat(1f, 1.18f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "p").value
+                val pulse by if (still) remember { mutableFloatStateOf(1f) } else rememberInfiniteTransition(label = "pulse").animateFloat(1f, 1.18f, infiniteRepeatable(tween(700), RepeatMode.Reverse), label = "p")
                 Badge(Modifier.graphicsLayer { scaleX = pulse; scaleY = pulse })
             } }) {
                 Icon(Sym.Campaign, stringResource(R.string.root_announcement), tint = if (unread) cs.primary else LocalContentColor.current)
@@ -758,12 +764,27 @@ private fun Overlays(vm: MainViewModel) {
     vm.installIssue?.let { i ->
         fun close() { vm.installIssue = null }
         AlertDialog(::close, icon = { Icon(Sym.ErrorOutline, null) }, title = { Text(i.title) },
-            text = { Text(i.text, Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState())) },
+            text = {
+                Column(Modifier.heightIn(max = 400.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(i.text)
+                    if (i.uninstall != null && i.retry != null) {
+                        TextButton({ close(); vm.exportApk(i.app, i.retry) }) {
+                            Icon(Sym.SaveAlt, null, Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(stringResource(R.string.detail_export_apk_to_downloads))
+                        }
+                    }
+                }
+            },
             confirmButton = {
                 if (i.uninstall != null) TextButton({ close(); vm.tracker.uninstall(i.uninstall) }) { Text(stringResource(R.string.root_uninstall_current)) }
                 else TextButton(::close) { Text(stringResource(R.string.root_got_it)) }
             },
-            dismissButton = { i.retry?.let { f -> TextButton({ close(); vm.installFile(i.app, f, regular = i.regular, force = !i.regular) }) { Text(if (i.regular) stringResource(R.string.root_use_installer) else stringResource(R.string.root_try_anyway)) } } })
+            dismissButton = { i.retry?.let { f -> TextButton({
+                // The Beyond install picks were just saved when the user tapped Install in the options sheet. Passing them keeps the retry from
+                // opening that sheet again, which would run the same checks again and show this dialog again.
+                close(); vm.installFile(i.app, f, regular = i.regular, force = !i.regular, opts = if (!i.regular && vm.s.installOptions) vm.s.installFlags else null)
+            }) { Text(if (i.regular) stringResource(R.string.root_use_installer) else stringResource(R.string.root_try_anyway)) } } })
     }
 }
 

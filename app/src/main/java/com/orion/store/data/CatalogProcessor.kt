@@ -22,8 +22,6 @@ import kotlinx.serialization.encoding.Encoder
 import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.decodeFromStream
 import java.io.InputStream
-import java.time.Instant
-import java.time.LocalDate
 import kotlin.math.floor
 import kotlin.math.ln
 import kotlin.math.pow
@@ -43,8 +41,10 @@ object CatalogProcessor {
     private val X64_NAME = Regex("""(?:^|[^a-z0-9])(?:x86[_-]?64|x64|amd64)(?:$|[^a-z0-9])""", RegexOption.IGNORE_CASE)
     private val X86_NAME = Regex("""(?:^|[^a-z0-9])(?:x86|i[36]86)(?:$|[^a-z0-9])""", RegexOption.IGNORE_CASE)
 
-    fun determineArch(name: String): String = name.lowercase().let {
-        val hasTv = TV_WORD.containsMatchIn(it) || TV_CAMEL.containsMatchIn(name)
+    fun determineArch(name: String, product: String = ""): String = name.lowercase().let {
+        // The app's own name is not a TV marker: "OwnTV-Mobile-v1.1.3.apk" is a phone build of an app called OwnTV Mobile
+        val bare = product.split(' ').filter { w -> w.isNotEmpty() }.fold(name) { acc, w -> acc.replace(w, "", ignoreCase = true) }
+        val hasTv = TV_WORD.containsMatchIn(bare.lowercase()) || TV_CAMEL.containsMatchIn(bare)
         val isArm64 = "arm64" in it || "aarch64" in it || "v8a" in it || "armv8" in it || "arm-v8" in it || "arm_v8" in it || "arm8" in it || ARM_64_WORD.containsMatchIn(it)
         val isArmv7 = "armeabi" in it || "armv7" in it || "arm-v7" in it || "arm_v7" in it || "arm7" in it || "v7a" in it || ARM_WORD.containsMatchIn(it)
         val isX64 = X64_NAME.containsMatchIn(it)
@@ -63,14 +63,19 @@ object CatalogProcessor {
 
     private val VERSION_NOISE = listOf("armeabi-v7a", "arm64-v8a", "x86_64", "x86", "v7a", "v8a", "-all", "_all", "-universal", "_universal", "universal", ".apks", ".xapk", ".apkm", ".apk", "release", "mod", "beta", "alpha", "nightly", "debug")
     private val PRERELEASE_SUFFIX = Regex("[-._]?(?:beta|alpha|nightly|debug)(?:\\.?\\d+)?")
-    // The trailing group keeps a numeric build number ("4.3.4-4445") while rejecting hex git SHA prefixes ("-11507ac106...")
-    private val VERSION = Regex("v?(\\d+(?:\\.\\d+)+(?:[-._]\\d+(?![a-z0-9]))*)")
+    // The trailing group keeps a numeric build number ("4.3.4-4445") or short alphanumeric tag suffix ("1.7.5-tv8")
+    // while rejecting hex git SHA prefixes ("-11507ac106...") and bare ABI/SDK tags ("-arm64", "-x64", "-api21").
+    // An attached "a"/"b" prerelease ("1.2.3a1", "1.27.1a.29") stays part of the version, so it equals the installed version name
+    // and parseVersionSpec ranks it as the prerelease it is
+    private val VERSION = Regex("v?(\\d+(?:\\.\\d+)+(?:[-._]\\d+(?![a-z0-9]))*(?:[ab][._]?\\d+(?:\\.\\d+)*(?![a-z0-9]))?(?:-(?![0-9a-f]{6,}(?![a-z0-9]))(?!(?:arm64|armv[678]|arm[78]|aarch64|x86|x64|amd64|i386|i686|v[78]|api\\d+)(?![a-z0-9]))[a-z]{1,6}\\d+(?![a-z0-9]))?)")
+    private val ATTACHED_PRE_VERSION = Regex("\\d+(?:\\.\\d+)+[ab][._]?\\d+(?:\\.\\d+)*")
+    private val NUMERIC_DASH = Regex("(?<=\\d)-(?=\\d)")
     private val REPO_HOST = Regex("^https?://(www\\.)?(github\\.com|gitlab\\.com|codeberg\\.org)/")
     fun extractVersion(s: String?): String? {
         var c = s?.lowercase()?.trim() ?: return null
         c = PRERELEASE_SUFFIX.replace(c, "")
         VERSION_NOISE.forEach { c = c.replace(it, "") }
-        return VERSION.find(c)?.groupValues?.get(1)?.replace('-', '.')
+        return VERSION.find(c)?.groupValues?.get(1)?.replace(NUMERIC_DASH, ".")
     }
 
     fun formatSize(bytes: Long?): String {
@@ -168,10 +173,12 @@ object CatalogProcessor {
     private val INSTALLER_EXT = Regex("""\.(?:apk|apks|xapk|apkm)$""", RegexOption.IGNORE_CASE)
     private val NON_INSTALLER_EXT = Regex("""\.(?=[^.]*[a-z])[a-z0-9]{1,8}$""", RegexOption.IGNORE_CASE)
 
-    /** The file-name part of an asset name or URL, without query/fragment and without a GitHub-style trailing `/download`. */
+    /** The file-name part of an asset name or URL, without query/fragment, trailing whitespace/encoded spaces, or a GitHub-style trailing `/download`. */
     fun assetLeaf(raw: String): String = raw.substringBefore('?').substringBefore('#').trimEnd('/')
         .let { if (it.lowercase().endsWith("/download")) it.dropLast(9) else it }
-        .substringAfterLast('/').trim()
+        .substringAfterLast('/')
+        .let { runCatching { java.net.URLDecoder.decode(it.replace("+", "%2B"), "UTF-8") }.getOrDefault(it) }
+        .trim()
 
     /**
      * True when an asset name or URL is something that can be installed.
@@ -310,7 +317,7 @@ object CatalogProcessor {
 
     /** Epoch seconds to the ISO-8601 string [processItem] parses. */
     private fun epochIso(seconds: Long?): String =
-        if (seconds == null || seconds <= 0) "" else runCatching { Instant.ofEpochSecond(seconds).toString() }.getOrDefault("")
+        if (seconds == null || seconds <= 0) "" else IsoTime.isoFromEpochSeconds(seconds)
 
     /** A refresh whose mirror failed keeps each app's last known releases instead of marking the whole catalog unavailable, while new and edited apps still come through with their fresh version and size. */
     fun carryVersions(fresh: List<AppItem>, old: List<AppItem>): List<AppItem> {
@@ -336,7 +343,18 @@ object CatalogProcessor {
         }
     }
 
-    private fun dateMillis(d: String) = runCatching { Instant.parse(d).toEpochMilli() }.getOrElse { runCatching { LocalDate.parse(d.take(10)).toEpochDay() * 86_400_000 }.getOrDefault(0) }
+    /**
+     * An installed app whose fresh catalog entry carries no releases yet keeps its last known release state (versions, files, size,
+     * download count, notes). Everything the catalog describes (icon, name, description, screenshots, links) comes from the fresh
+     * entry, so a catalog change reaches an installed app on the next load instead of staying at the cached copy.
+     */
+    fun keepReleaseState(fresh: AppItem, old: AppItem): AppItem = fresh.copy(
+        version = old.version, latestVersion = old.latestVersion, downloadUrl = old.downloadUrl, variants = old.variants,
+        availableVersions = old.availableVersions, size = old.size, downloadCount = old.downloadCount, releaseNotes = old.releaseNotes,
+        stars = fresh.stars ?: old.stars,
+    )
+
+    private fun dateMillis(d: String) = IsoTime.parseMillis(d)
     /**
      * Rank of each architecture label when a release ships several builds. The first one wins, because
      * `processItem` takes the app's download link and size from it -- and the data plane publishes the
@@ -419,7 +437,12 @@ object CatalogProcessor {
             val e = existing.availableVersions.filter { it.type == st }.sortedWith(::compareReleases)
             when {
                 f.isEmpty() && e.isNotEmpty() -> { changed = true; e }
-                f.isNotEmpty() && e.isNotEmpty() && compareReleases(e.first(), f.first()) < 0 -> { changed = true; e }
+                // A stored release whose tag the fresh list carries again is not newer, it is an earlier reading of the same
+                // release: the fresh list re-derived its version and wins. Otherwise a version stored before a parsing fix
+                // ("1.27.1" for the tag v1.27.1a.29) ranks above the corrected one ("1.27.1a.29" is a pre-release of 1.27.1)
+                // and the stale list is carried forward on every refresh.
+                f.isNotEmpty() && e.isNotEmpty() && compareReleases(e.first(), f.first()) < 0 &&
+                    f.none { it.tag.isNotBlank() && it.tag == e.first().tag } -> { changed = true; e }
                 else -> f
             }
         }
@@ -597,6 +620,11 @@ object CatalogProcessor {
         return out
     }
 
+    /** Words of an app name that contain "tv" and are longer than "TV" itself ("OwnTV Mobile" gives "OwnTV"). A file name carries them as
+     *  part of the product name, so they must not be read as a TV build marker. */
+    fun productTvWords(name: String): String =
+        name.split(Regex("[^A-Za-z0-9]+")).filter { it.length > 2 && it.contains("tv", ignoreCase = true) }.joinToString(" ")
+
     fun processItem(app: AppItem, mirror: Map<String, List<Release>>): AppItem {
         val url = app.repoUrl.orEmpty()
         val gh = !app.githubRepo.isNullOrEmpty() || "github.com" in url
@@ -605,7 +633,8 @@ object CatalogProcessor {
         if (!gh && !gl && !cb) return app
         val releases = filterByPackage(mirrorKeys(app).firstNotNullOfOrNull { mirror[it] } ?: return app, app.packageName)
         val kw = app.releaseKeyword?.lowercase()?.trim()?.ifEmpty { null }
-        val now = Instant.now().toString()
+        val now = IsoTime.nowIso()
+        val product = if (app.platform == Platform.TV) "" else productTvWords(app.name)
         val versions = releases.mapNotNull { r ->
             val cands = r.assets.filter { (n, u) -> isInstallerAsset(n, u) }
             val assets = if (kw == null) cands else matchKeywordRelaxed(kw, cands, r)
@@ -619,11 +648,11 @@ object CatalogProcessor {
             // (TwoFas-6.1.0-41.apk) must not manufacture a version the release itself does not carry.
             // Repos whose tags carry no usable version still fall back to the filename.
             val tagParts = tagV?.split('.', '_') ?: emptyList()
-            val tagWins = tagParts.size >= 2 && tagParts.all { p -> p.isNotEmpty() && p.all { ch -> ch.isDigit() } }
+            val tagWins = tagParts.size >= 2 && (tagParts.all { p -> p.isNotEmpty() && p.all { ch -> ch.isDigit() } } || ATTACHED_PRE_VERSION.matches(tagV.orEmpty()))
             val ver = (if (tagWins) tagV else null) ?: fileV ?: tagV ?: extractVersion(r.name) ?: r.date.ifEmpty { now }.substringBefore('T')
             val variants = assets.map { (n, u, s) ->
                 val vDate = maxIsoDate(r.date, r.assetDates[u] ?: r.assetDates[n])
-                AppVariant(determineArch(n), u, s, n, date = vDate, id = r.assetIds[u] ?: r.assetIds[n])
+                AppVariant(determineArch(n, product), u, s, n, date = vDate, id = r.assetIds[u] ?: r.assetIds[n], product = product)
             }.sortedWith(compareBy({ ARCH_ORDER[it.arch] ?: 6 }, { flavorRank(it.name) }, { if (X86_NAME.containsMatchIn(it.name) || X64_NAME.containsMatchIn(it.name)) 1 else 0 }))
             // Preserve valid secondary APKs filtered out by releaseKeyword on single-app repos so users can still inspect/install them manually;
             // multi-app monorepos (e.g. ReVanced/Morphe batch releases) are excluded so unrelated apps do not leak into the sheet.
@@ -632,7 +661,7 @@ object CatalogProcessor {
                 cands.filter { it.second !in primaryUrls && isInstallerAsset(it.first, it.second) }
                     .map { (n, u, s) ->
                         val vDate = maxIsoDate(r.date, r.assetDates[u] ?: r.assetDates[n])
-                        AppVariant(determineArch(n), u, s, n, date = vDate, id = r.assetIds[u] ?: r.assetIds[n])
+                        AppVariant(determineArch(n, product), u, s, n, date = vDate, id = r.assetIds[u] ?: r.assetIds[n], product = product)
                     }.sortedWith(compareBy({ ARCH_ORDER[it.arch] ?: 6 }, { flavorRank(it.name) }, { if (X86_NAME.containsMatchIn(it.name) || X64_NAME.containsMatchIn(it.name)) 1 else 0 }))
             } else emptyList()
             val optDate = variants.fold(r.date) { acc, v -> maxIsoDate(acc, v.date) }
@@ -701,7 +730,7 @@ object CatalogProcessor {
     }
 
     // region storefront
-    fun dailySeed(d: LocalDate = LocalDate.now()) = d.year * 10000 + d.monthValue * 100 + d.dayOfMonth
+    fun dailySeed() = IsoTime.dailySeed()
 
     fun <T> shuffle(list: List<T>, seed: Int): List<T> {
         var a = seed
