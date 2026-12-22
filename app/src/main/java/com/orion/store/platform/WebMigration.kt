@@ -9,7 +9,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import java.io.File
 
-/** Reads the web (Capacitor) Orion Store's zustand stores. Updating over it keeps the package, so its WebView localStorage for
+/** Reads the web (Capacitor) Nova Store's zustand stores. Updating over it keeps the package, so its WebView localStorage for
  *  https://localhost is still on disk; a throwaway WebView on that origin hands both stores back. Main thread only. */
 object WebMigration {
     @SuppressLint("SetJavaScriptEnabled", "JavascriptInterface")

@@ -88,7 +88,7 @@ private val HAPTICS = mapOf(
     H.SUCCESS to (longArrayOf(0, 35, 65, 21) to intArrayOf(0, 250, 0, 180)), H.WARNING to (longArrayOf(0, 30, 40, 30) to intArrayOf(0, 255, 0, 255)),
     H.ERROR to (longArrayOf(0, 27, 45, 50) to intArrayOf(0, 120, 0, 250)),
 )
-enum class Overlay { SETTINGS, RELEASE_NOTES, FAQ, SUBMISSION, AD_DONATION, CUSTOM_BUNDLE, PROFILE_STATS, NOTICE, TUTORIAL, GUIDE, AI, DOWNLOADS, WRAPPED }
+enum class Overlay { SETTINGS, RELEASE_NOTES, FAQ, SUBMISSION, CUSTOM_BUNDLE, PROFILE_STATS, NOTICE, TUTORIAL, GUIDE, AI, DOWNLOADS, WRAPPED }
 
 val FORCED_GUARD = setOf("mobile_data_confirm", "scanning", "scan_complete", "installing", "install_failed", "export_ready", "byok_required", "ready_to_scan_or_install")
 val FORCED_TEST_PROGRESS = mapOf("checking" to 8, "downloading" to 64, "download_failed" to 32, "scanning" to 72, "installing" to 96)
@@ -898,7 +898,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         // where a stale "not installed" state used to stick.
         refreshInstalledNow()
         if (startupReady) maybeRefreshOrbit(minAgeMs = 5 * 60_000L)
-        announceQuest(); cloudBackup(); reportAutoUpdates(); leaderboardSync()
+        cloudBackup(); reportAutoUpdates(); leaderboardSync()
         refreshVerifier() // the user may have flipped it in system Settings meanwhile
     }
 
@@ -1822,25 +1822,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     /** Drops the "ready to install" reminder for [appId]. A finished install must not leave the notification behind in the shade. */
     private fun clearReadyNotification(appId: String) = runCatching { NotificationManagerCompat.from(ctx).cancel(appId.hashCode()) }
 
-    /** Pilots who already beat Chapter 1 hear once that Chapter 2 is out; everyone else walks into it from the sheet. */
-    private fun announceQuest() {
-        val ch = questChapter(s.adWatchCount); if (ch <= s.questChapterSeen) return
-        set { it.copy(questChapterSeen = ch) }
-        val nm = NotificationManagerCompat.from(ctx)
-        if (!nm.areNotificationsEnabled()) { queue { toast(ctx.getString(R.string.vm_new_mission_chapter_2_the_forkening), 8000, ctx.getString(R.string.vm_play)) { open(Overlay.AD_DONATION) } }; return }
-        nm.createNotificationChannel(NotificationChannelCompat.Builder("orion_quest", NotificationManagerCompat.IMPORTANCE_DEFAULT).setName(ctx.getString(R.string.vm_fuel_the_code_missions)).build())
-        val i = Intent(ctx, OrionActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("open", "quest")
-        runCatching {
-            nm.notify(7320, NotificationCompat.Builder(ctx, "orion_quest").setSmallIcon(com.orion.store.R.drawable.ic_launcher_monochrome)
-                .setContentTitle(ctx.getString(R.string.vm_new_mission_unlocked_the_forkening)).setAutoCancel(true)
-                .setStyle(NotificationCompat.BigTextStyle().bigText(ctx.getString(R.string.vm_entropy_s_last_breath_split_orion)))
-                .setContentText(ctx.getString(R.string.vm_chapter_2_of_fuel_the_code))
-                .setContentIntent(PendingIntent.getActivity(ctx, 7320, i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)).build())
-        }
-    }
-
     fun onNotificationIntent(i: Intent?) {
-        if (i?.getStringExtra("open") == "quest") { i.removeExtra("open"); open(Overlay.AD_DONATION); return }
         val id = i?.getStringExtra("appId") ?: return; val file = i.getStringExtra("fileName")
         val app = findAnyApp(id) ?: return
         if (file != null && id !in d.pendingCleanup) upd { it.copy(readyToInstall = it.readyToInstall + (id to file)) }
@@ -2514,7 +2496,6 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         if (!c.unlocked(s)) {
             haptic(H.WARNING)
             set { it.copy(unlockTarget = c.id) }
-            toast(ctx.getString(R.string.vm_ads_count_toward, c.label, c.progress(s), c.ads), 5000, ctx.getString(R.string.vm_fuel_up)) { open(Overlay.AD_DONATION) }
             return
         }
         haptic(H.SELECTION)

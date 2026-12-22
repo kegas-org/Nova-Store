@@ -76,11 +76,6 @@ import coil3.compose.AsyncImage
 import com.orion.store.R
 import com.orion.store.data.*
 import com.orion.store.platform.SoundEvent
-import com.unity3d.ads.IUnityAdsInitializationListener
-import com.unity3d.ads.IUnityAdsLoadListener
-import com.unity3d.ads.IUnityAdsShowListener
-import com.unity3d.ads.UnityAds
-import com.unity3d.ads.UnityAdsShowOptions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
@@ -237,181 +232,6 @@ private fun NextBoss(ads: Int) {
         }
         LinearWavyProgressIndicator({ p }, Modifier.fillMaxWidth(), color = fg, trackColor = fg.copy(.2f))
         Text(stringResource(R.string.community_drops_the_badge, next.badge), style = ty.bodySmall, color = fg.copy(.85f))
-    }
-}
-
-/** Unity starts on first use: initializing at boot spun up its WebView on the main thread and hitched the first seconds. */
-private suspend fun unityLoad(ctx: Context) {
-    // Its startup hook is removed from the manifest so Unity never runs at app start; it runs here, on the first ad
-    if (!UnityAds.isInitialized) androidx.startup.AppInitializer.getInstance(ctx.applicationContext).initializeComponent(com.unity3d.services.core.configuration.AdsSdkInitializer::class.java)
-    if (!UnityAds.isInitialized) suspendCancellableCoroutine { c ->
-        UnityAds.initialize(ctx.applicationContext, Defaults.UNITY_GAME_ID, false, object : IUnityAdsInitializationListener {
-            override fun onInitializationComplete() { if (c.isActive) c.resume(Unit) }
-            override fun onInitializationFailed(e: UnityAds.UnityAdsInitializationError?, m: String?) { if (c.isActive) c.resumeWithException(Exception(m ?: e?.name ?: "init failed")) }
-        })
-    }
-    unityLoadAd()
-}
-
-private suspend fun unityLoadAd() = suspendCancellableCoroutine { c ->
-    UnityAds.load(PLACEMENT, object : IUnityAdsLoadListener {
-        override fun onUnityAdsAdLoaded(p: String?) { if (c.isActive) c.resume(Unit) }
-        override fun onUnityAdsFailedToLoad(p: String?, e: UnityAds.UnityAdsLoadError?, m: String?) { if (c.isActive) c.resumeWithException(Exception(m ?: e?.name ?: "load failed")) }
-    })
-}
-
-private class AdSkipped : Exception("skipped")
-
-private suspend fun unityShow(a: Activity) = suspendCancellableCoroutine { c ->
-    UnityAds.show(a, PLACEMENT, UnityAdsShowOptions(), object : IUnityAdsShowListener {
-        override fun onUnityAdsShowFailure(p: String?, e: UnityAds.UnityAdsShowError?, m: String?) { if (c.isActive) c.resumeWithException(Exception(m ?: e?.name ?: "show failed")) }
-        override fun onUnityAdsShowStart(p: String?) = Unit
-        override fun onUnityAdsShowClick(p: String?) = Unit
-        // A skipped ad funds nothing, so it earns nothing
-        override fun onUnityAdsShowComplete(p: String?, s: UnityAds.UnityAdsShowCompletionState?) {
-            if (!c.isActive) return
-            if (s == UnityAds.UnityAdsShowCompletionState.COMPLETED) c.resume(Unit) else c.resumeWithException(AdSkipped())
-        }
-    })
-}
-
-@Composable
-fun AdDonationSheet(vm: MainViewModel, onDismiss: () -> Unit) {
-    val s = LocalS.current; val ctx = LocalContext.current; val scope = rememberCoroutineScope()
-    var view by remember { mutableStateOf("checking") }; var reason by remember { mutableStateOf("") }
-    var msg by remember { mutableIntStateOf(0) }
-    val streak = s.adWatchCount; val result = maxOf(streak, 1)
-    val card = storyCard(result); val prev = if (streak > 0) storyCard(streak) else null
-    val boss = QUEST_BOSSES.any { it.lvl == result }
-    LaunchedEffect(Unit) {
-        var preloaded = false
-        reason = when {
-            ctx.getSystemService(ConnectivityManager::class.java)?.activeNetwork == null -> ctx.getString(R.string.community_no_internet_connection)
-            else -> {
-                val sec = withContext(Dispatchers.IO) { runCatching { vm.tracker.networkSecurity() }.getOrNull() }
-                when {
-                    sec?.isVpnActive == true -> ctx.getString(R.string.community_vpn_detected)
-                    sec?.hasProxy == true -> ctx.getString(R.string.community_proxy_filter_detected)
-                    Net.alive(AD_PROBE, 3000) -> ""
-                    runCatching { unityLoad(ctx) }.isSuccess -> { preloaded = true; "" }
-                    else -> ctx.getString(R.string.community_ad_blocker_detected)
-                }
-            }
-        }
-        val limit = vm.s.adBlockReason(System.currentTimeMillis())
-        when {
-            reason.isNotEmpty() -> view = "violation"
-            limit != null -> { reason = limit; view = "noad" }
-            else -> { if (!preloaded) launch { runCatching { unityLoad(ctx) } }; view = "intro" }
-        }
-    }
-    LaunchedEffect(view) { if (view == "loading") { msg = 0; while (true) { delay(1200); msg = (msg + 1) % LOADING_MESSAGES.size } } }
-    // Reaching Chapter 2 in the sheet counts as being told about it, so no "new mission" notice follows.
-    // Only a fully watched ad pays out, and only within the daily limits: no ad, a skipped ad or a failed load earns nothing.
-    fun complete() {
-        val before = vm.s.adWatchCount
-        vm.set { it.incrementAdWatch(System.currentTimeMillis()).let { n -> if (questChapter(n.adWatchCount) > n.questChapterSeen) n.copy(questChapterSeen = questChapter(n.adWatchCount)) else n } }
-        if (vm.s.adWatchCount > before) { vm.haptic(H.SUCCESS); view = "success" } else { reason = vm.s.adBlockReason(System.currentTimeMillis()) ?: ctx.getString(R.string.community_try_again_later); view = "noad" }
-    }
-    fun noAd(e: Exception) {
-        reason = if (e is AdSkipped) ctx.getString(R.string.community_the_ad_was_skipped_watch_it) else ctx.getString(R.string.community_no_ad_is_available_right_now)
-        view = "noad"; vm.haptic(H.ERROR)
-    }
-    fun play() { scope.launch {
-        val a = ctx.activity() ?: return@launch noAd(Exception())
-        try { unityShow(a); complete() } catch (e: AdSkipped) { noAd(e) } catch (_: Exception) {
-            view = "loading"
-            try { unityLoad(ctx); delay(6000); unityShow(a); complete() } catch (e: Exception) { noAd(e) }
-        }
-    } }
-    OrionSheet(onDismiss) {
-        val close = LocalSheetClose.current
-        val fx = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
-        AnimatedContent(view to streak, transitionSpec = { fadeIn(fx) togetherWith fadeOut(fx) }, label = "quest") { (v, _) ->
-            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(top = 8.dp, bottom = 24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                when (v) {
-                    "checking" -> { LoadingIndicator(Modifier.size(96.dp)); Text(stringResource(R.string.community_verifying_integrity), style = ty.titleMediumEmphasized) }
-                    "violation" -> {
-                        Lead(stringResource(R.string.community_signal_jammed), stringResource(R.string.community_to_protect_the_economy_from_farming), reason, cs.error, center = true) {
-                            Blob(Sym.GppBad, cs.error, 88, MaterialShapes.Cookie7Sided)
-                        }
-                        CtaButton(stringResource(R.string.community_understand_return), close, tonal = true)
-                    }
-                    "intro" -> if (streak == 0) {
-                        Lead(stringResource(R.string.community_the_developer_s_quest), stringResource(R.string.community_you_are_the_reason_this_project), stringResource(R.string.community_chapter_1), center = true) {
-                            Blob(Sym.VolunteerActivism, cs.primary, 88, MaterialShapes.Sunny)
-                        }
-                        CtaButton(stringResource(R.string.community_i_m_a_hero), { view = "urgent"; vm.haptic(H.MEDIUM) }, icon = Sym.Bolt)
-                        TextButton(close, Modifier.fillMaxWidth()) { Text(stringResource(R.string.common_cancel)) }
-                    } else if (streak == CHAPTER_ONE_END) {
-                        var k by remember { mutableIntStateOf(0) }
-                        LaunchedEffect(Unit) { delay(150); k = 1 }
-                        MorphBlob(listOf(MaterialShapes.Circle, MaterialShapes.Cookie12Sided), k, 128.dp, tonal(Indigo).first) {
-                            Icon(Sym.AccountTree, null, Modifier.size(56.dp), tint = tonal(Indigo).second)
-                        }
-                        Lead(stringResource(R.string.community_the_forkening), stringResource(R.string.community_entropy_is_gone_but_its_last),
-                            stringResource(R.string.community_chapter_2_new_mission), Fuchsia, center = true)
-                        NextBoss(streak)
-                        CtaButton(stringResource(R.string.community_begin_chapter_2), ::play, icon = Sym.Swords)
-                        TextButton(close, Modifier.fillMaxWidth()) { Text(stringResource(R.string.community_not_yet)) }
-                    } else {
-                        Lead(stringResource(R.string.community_resting_at_camp), stringResource(R.string.community_you_ve_restored_your_health_by),
-                            stringResource(R.string.community_chapter_level, questChapter(streak), streak), Orange, center = true) {
-                            Blob(Sym.LocalFireDepartment, Orange, 88, MaterialShapes.Cookie12Sided)
-                        }
-                        NextBoss(streak)
-                        prev?.let { p ->
-                            Surface(shape = RoundedCornerShape(20.dp), color = cs.surfaceContainerHigh) {
-                                ListItem({ Text(stringResource(p.title), fontWeight = FontWeight.SemiBold) }, overlineContent = { Text(stringResource(R.string.community_previously)) }, leadingContent = { Blob(p.icon, p.color, 40) },
-                                    colors = ListItemDefaults.colors(containerColor = Color.Transparent))
-                            }
-                        }
-                        CtaButton(stringResource(R.string.community_continue_journey), ::play, icon = Sym.PlayArrow)
-                        TextButton(close, Modifier.fillMaxWidth()) { Text(stringResource(R.string.community_stay_at_camp_close)) }
-                    }
-                    "urgent" -> {
-                        RemoteIcon(Defaults.DEV_PROFILE.image.orEmpty(), "R", 96.dp, shape = MaterialShapes.Cookie9Sided.toShape())
-                        Text(stringResource(R.string.community_orion_is_in_danger), style = ty.headlineSmallEmphasized, color = cs.error, textAlign = TextAlign.Center)
-                        Text(buildAnnotatedString {
-                            append(stringResource(R.string.community_listen_to_me_the_entropy_legion))
-                            withStyle(SpanStyle(color = cs.error, fontWeight = FontWeight.Black)) { append(stringResource(R.string.community_right_now)) }; append("”")
-                        }, style = ty.bodyLarge, fontStyle = FontStyle.Italic, textAlign = TextAlign.Center)
-                        Text(stringResource(R.string.community_rookiez_lead_dev), style = ty.labelLarge, color = cs.onSurfaceVariant)
-                        CtaButton(stringResource(R.string.community_accept_the_quest), ::play, icon = Sym.Bolt)
-                        TextButton(close, Modifier.fillMaxWidth()) { Text(stringResource(R.string.community_i_need_time)) }
-                    }
-                    "loading" -> {
-                        LoadingIndicator(Modifier.size(112.dp))
-                        Text(stringResource(R.string.community_engaging_enemy), style = ty.headlineSmallEmphasized)
-                        AnimatedContent(msg, label = "lm") { Text(stringResource(LOADING_MESSAGES[it]), style = ty.bodyLarge, color = cs.onSurfaceVariant) }
-                        Text(stringResource(R.string.community_connecting_to_unity_network), style = ty.bodySmall, color = cs.onSurfaceVariant)
-                    }
-                    "noad" -> {
-                        Lead(stringResource(R.string.community_mission_aborted), reason, stringResource(R.string.community_no_xp_this_time), Caution, center = true) { Blob(Sym.Movie, Caution, 88, MaterialShapes.Cookie6Sided) }
-                        CtaButton(stringResource(R.string.community_back_to_camp), close, tonal = true)
-                    }
-                    else -> {
-                        var k by remember { mutableIntStateOf(0) }
-                        LaunchedEffect(Unit) { delay(120); k = 1 }
-                        Box(contentAlignment = Alignment.BottomCenter) {
-                            MorphBlob(listOf(MaterialShapes.Circle, if (boss) MaterialShapes.SoftBurst else MaterialShapes.Cookie9Sided), k, 136.dp, card.color.copy(.18f)) {
-                                Icon(card.icon, null, Modifier.size(56.dp), tint = card.color)
-                            }
-                            if (boss) Surface(Modifier.offset(y = 10.dp), shape = Pill, color = cs.tertiary, contentColor = cs.onTertiary) {
-                                Text(stringResource(R.string.community_victory), Modifier.padding(horizontal = 14.dp, vertical = 4.dp), style = ty.labelLargeEmphasized)
-                            }
-                        }
-                        Spacer(Modifier.height(4.dp))
-                        Text(stringResource(card.title), style = ty.headlineMediumEmphasized, textAlign = TextAlign.Center)
-                        Text(stringResource(card.msg), style = ty.bodyLarge, color = cs.onSurfaceVariant, textAlign = TextAlign.Center)
-                        NextBoss(streak)
-                        CtaButton(stringResource(R.string.community_continue_quest), ::play, icon = Sym.PlayArrow)
-                        TextButton(close, Modifier.fillMaxWidth()) { Text(stringResource(R.string.community_rest_at_camp_close)) }
-                    }
-                }
-            }
-        }
     }
 }
 
@@ -831,7 +651,7 @@ fun bundleIssueBody(title: String, description: String, icon: String, color: Str
     }
     return listOf("## Custom Bundle Submission", "", "**Title:** $title", "**Description:** $description", "**Icon:** `$icon`", "**Color:** `$color`",
         submitter?.takeIf { it.isNotEmpty() }?.let { "**Submitted by:** $it" } ?: "", "", "### Apps (${appIds.size})", lines, "", "---",
-        "_Submitted via Orion Store Custom Bundle Creator. Add the `approve` label to publish._").filter { it.isNotEmpty() }.joinToString("\n")
+        "_Submitted via Nova Store Custom Bundle Creator. Add the `approve` label to publish._").filter { it.isNotEmpty() }.joinToString("\n")
 }
 
 @Composable
@@ -939,7 +759,7 @@ fun CustomBundleSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onD
                     runCatching {
                         save(true)
                         val body = bundleIssueBody(title.trim(), desc.trim(), icon, COLOR_CHOICES[color], picked, all, s.userProfile?.name)
-                        vm.tracker.open("https://github.com/RookieEnough/Orion-Data/issues/new?title=${enc("[Bundle] ${title.trim()}")}&body=${enc(body)}&labels=bundle-submission")
+                        vm.tracker.open("https://github.com/kega-dev/Nova-Data/issues/new?title=${enc("[Bundle] ${title.trim()}")}&body=${enc(body)}&labels=bundle-submission")
                     }.onSuccess { step = 3; vm.haptic(H.SUCCESS) }.onFailure { err = it.message ?: ctx.getString(R.string.community_could_not_submit_bundle_try_again) }
                 }, modifier = Modifier.weight(1f).height(56.dp), enabled = can, shapes = ButtonDefaults.shapes()) { Text(stringResource(R.string.common_submit)) }
             }

@@ -190,24 +190,6 @@ fun AboutTab(vm: MainViewModel, padding: PaddingValues) {
             }
         } }
         val support = @Composable { m: Modifier -> Group(stringResource(R.string.about_support_orion), m.reveal(3)) {
-            val next = QUEST_BOSSES.firstOrNull { ads < it.lvl }?.let { it.lvl to it.rank }
-            val (bg, fg) = tonal(Fuchsia)
-            var shown by remember { mutableStateOf(false) }; LaunchedEffect(Unit) { shown = true }
-            val prog by animateFloatAsState(if (!shown) 0f else next?.let { ads / it.first.toFloat() } ?: 1f, MaterialTheme.motionScheme.slowSpatialSpec(), label = "rank")
-            Column(Modifier.fillMaxWidth().springClick(RoundedCornerShape(28.dp)) { vm.open(Overlay.AD_DONATION) }.background(bg).padding(20.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(52.dp).background(fg.copy(.14f), MaterialShapes.Cookie9Sided.toShape()), contentAlignment = Alignment.Center) { Icon(rankIcon, null, tint = fg) }
-                    Spacer(Modifier.width(14.dp))
-                    Column(Modifier.weight(1f)) {
-                        Text(stringResource(R.string.about_fuel_the_code), style = MaterialTheme.typography.titleLargeEmphasized, color = fg)
-                        Text(rankLabel, style = MaterialTheme.typography.bodyMedium, color = fg.copy(.85f))
-                    }
-                    Icon(Sym.PlayArrow, null, tint = fg)
-                }
-                LinearWavyProgressIndicator({ prog }, Modifier.fillMaxWidth().padding(top = 16.dp), color = fg, trackColor = fg.copy(.2f))
-                Text(next?.let { stringResource(R.string.about_watched_more_to, ads, it.first - ads, it.second) } ?: stringResource(R.string.about_watched_every_rank_unlocked, ads), Modifier.padding(top = 8.dp),
-                    style = MaterialTheme.typography.labelMedium, color = fg.copy(.85f))
-            }
             if (donation.kofiUrl != null || donation.upiId != null || donation.paypalUrl != null) Row(Modifier.fillMaxWidth().padding(top = 8.dp)
                 .springClick(RoundedCornerShape(28.dp)) { vm.donateOpen = true }.background(cs.surfaceContainerHigh).padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
                 TonalIcon(Sym.Coffee, Caution); Spacer(Modifier.width(14.dp))

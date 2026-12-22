@@ -209,7 +209,6 @@ private val CHAPTERS = listOf(
         Feature(Sym.AutoAwesome, R.string.wrapped_title, R.string.guide_wrapped_desc, { openWrapped() }),
     )),
     Chapter("play", R.string.guide_play_and_compete, R.string.guide_missions_a_mini_game_and_a, Sym.SportsEsports, Color(0xFF14B8A6), MaterialShapes.SoftBurst, listOf(
-        Feature(Sym.Swords, R.string.about_fuel_the_code, R.string.guide_an_optional_quest_across_two_chapters, { open(Overlay.AD_DONATION) }),
         Feature(Sym.Castle, R.string.guide_bosses_and_badges, R.string.guide_defeat_the_code_golem_the_bug),
         Feature(Sym.Egg, R.string.games_orion_run, R.string.guide_a_dino_runner_that_keeps_you),
         Feature(Sym.EmojiEvents, R.string.about_hall_of_fame_2, R.string.guide_tap_the_developer_coin_on_the_dev, { navTo(Tab.ABOUT) }),

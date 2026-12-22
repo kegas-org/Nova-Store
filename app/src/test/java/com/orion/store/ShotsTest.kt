@@ -138,7 +138,6 @@ class ShotsTest {
         cap("04-about") { vm.navTo(Tab.ABOUT) }
         cap("05-profile") { vm.openProfileStats() }
         cap("06-badges") { pump(1500); rule.onAllNodesWithText("Badge collection").onFirst().performClick() }
-        cap("07-quest") { vm.overlays.clear(); vm.set { it.copy(adWatchCount = 25) }; pump(1000); vm.open(Overlay.AD_DONATION) }
         cap("08-settings") { vm.overlays.clear(); pump(1000); vm.set { it.copy(adWatchCount = 120) }; vm.openSettings() }
         cap("09-xtra") { vm.settingsMenu = "installer" }
         cap("10-welcome") { vm.overlays.clear(); pump(1000); vm.set { it.copy(seenNativeWelcome = false) } }
@@ -221,7 +220,6 @@ class ShotsTest {
         shot("connect") { vm.overlays.clear(); vm.set { it.copy(localMaintenanceMode = false) }; vm.navTo(Tab.ABOUT); pump(1500); pump(1500); rule.onAllNodes(SemanticsMatcher.keyIsDefined(SemanticsActions.ScrollBy)).filter(SemanticsMatcher.keyIsDefined(SemanticsProperties.VerticalScrollAxisRange)).onFirst().performSemanticsAction(SemanticsActions.ScrollBy) { it(0f, 1100f) } }
         shot("welcome") { vm.overlays.clear(); vm.set { it.copy(localMaintenanceMode = false, seenNativeWelcome = false) }; vm.migratedFromWeb = true }
         shot("ignored") { vm.set { it.copy(seenNativeWelcome = true, ignoredUpdates = vm.allApps().take(2).associate { a -> a.id to com.orion.store.data.IgnoredUpdate("never") }) }; pump(1000); vm.navTo(Tab.MYAPPS) }
-        shot("quest") { vm.overlays.clear(); vm.set { it.copy(adWatchCount = 25) }; pump(1000); vm.open(Overlay.AD_DONATION) }
         shot("compact") { vm.overlays.clear(); vm.tour = false; vm.navTo(Tab.ANDROID); vm.set { it.copy(storeLayout = "classic", compactMode = true, adWatchCount = 0) } }
         shot("ai") { vm.set { it.copy(storeLayout = "modern", compactMode = false) }; pump(1000); vm.open(Overlay.AI) }
         shot("aihero") { vm.set { it.copy(aiKeys = mapOf("gemini" to "k")) } }

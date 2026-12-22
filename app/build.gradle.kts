@@ -12,7 +12,7 @@ android {
     namespace = "com.orion.store"
     compileSdk = 37
     defaultConfig {
-        applicationId = "com.orion.store"
+        applicationId = "com.kegas.novastore"
         minSdk = 24
         targetSdk = 35
         versionCode = 58
@@ -77,7 +77,6 @@ dependencies {
     implementation("com.github.MuntashirAkon:libadb-android:3.1.1")
     implementation("org.bouncycastle:bcpkix-jdk15to18:1.81")
     implementation("org.conscrypt:conscrypt-android:2.7.0")
-    implementation("com.unity3d.ads:unity-ads:4.21.0")
     implementation("androidx.startup:startup-runtime:1.2.0") // starts Unity on first ad, see unityLoad
     // Orion AI on-device models (LiteRT-LM)
     implementation("com.google.ai.edge.litertlm:litertlm-android:0.18.1")

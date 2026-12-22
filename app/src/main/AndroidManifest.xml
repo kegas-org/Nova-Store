@@ -1,10 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.INTERNET" />
-    <!-- Unity Ads asks for the advertising ID and Android's ad-measurement APIs; Fuel the Code works without them, so they never ship -->
-    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
-    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_TOPICS" tools:node="remove" />
-    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION" tools:node="remove" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.QUERY_ALL_PACKAGES" tools:ignore="QueryAllPackagesPermission" />
@@ -70,7 +66,7 @@
                 <action android:name="android.intent.action.SHOW_APP_INFO" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
-            <!-- Share repository or app URLs directly into Orion Store / Orbit -->
+            <!-- Share repository or app URLs directly into Nova Store / Orbit -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -258,11 +254,6 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity-alias>
-        <!-- Unity starts with Fuel the Code instead of at every app start (unityLoad), and its swipe-from-recents watcher service is dropped -->
-        <provider android:name="androidx.startup.InitializationProvider" android:authorities="${applicationId}.androidx-startup" tools:node="merge">
-            <meta-data android:name="com.unity3d.services.core.configuration.AdsSdkInitializer" tools:node="remove" />
-        </provider>
-        <service android:name="com.unity3d.ads.adplayer.AdTaskRemovalDetectionService" tools:node="remove" />
         <receiver android:name="androidx.work.impl.background.systemalarm.RescheduleReceiver" tools:node="remove" />
         <service android:name=".platform.DownloadService" android:exported="false" android:foregroundServiceType="dataSync" />
         <service

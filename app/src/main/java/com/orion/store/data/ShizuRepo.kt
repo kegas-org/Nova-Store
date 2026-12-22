@@ -221,7 +221,7 @@ object ShizuRepo {
     private val STORE_NAME_WORD = Regex("""\b(store|f-droid|fdroid|app\s*market)\b""", RegexOption.IGNORE_CASE)
     private val STORE_DESC_HINT = Regex("""\b(app\s*store|f-droid|fdroid|app\s*repo|app\s*market|github\s*releases?\s*store|discover\s+and\s+install)\b""", RegexOption.IGNORE_CASE)
 
-    /** Filters out third-party app stores and store aggregators (ShizuStore, Komi Store, Orion Store, Obtainium, Droid-ify, etc.). */
+    /** Filters out third-party app stores and store aggregators (ShizuStore, Komi Store, Nova Store, Obtainium, Droid-ify, etc.). */
     fun isAppStoreApp(app: ShizuAppSummary): Boolean {
         val slug = app.slug.trim().lowercase()
         if (slug in APP_STORE_SLUGS) return true

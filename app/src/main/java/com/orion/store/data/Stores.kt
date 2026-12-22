@@ -128,7 +128,7 @@ val MAX_DOWNLOADS = 1..10
     val autoSkip: Set<String> = emptySet(),
     /** Orion Library: Beta, Alpha and Nightly builds are hidden wherever a stable release exists; overrides per-app channels while on. */
     val stableOnly: Boolean = true,
-    /** Orion Store: automatically prefer newer pre-release builds (Beta, Alpha, Nightly) when available. */
+    /** Nova Store: automatically prefer newer pre-release builds (Beta, Alpha, Nightly) when available. */
     val includePreReleases: Boolean = false,
     /** Orbit: include pre-releases globally for all Orbit apps in addition to each entry's own pre-release setting. */
     val orbitIncludePre: Boolean = false,

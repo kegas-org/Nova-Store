@@ -38,7 +38,7 @@ private val OrionDark = darkColorScheme(
      secondaryFixed = Color(0xFFE1E0FF), secondaryFixedDim = Color(0xFFD3D1F2), onSecondaryFixed = Color(0xFF3D3D57), onSecondaryFixedVariant = Color(0xFF595974),
      tertiaryFixed = Color(0xFFCCFE82), tertiaryFixedDim = Color(0xFFBFEF76), onTertiaryFixed = Color(0xFF324E00), onTertiaryFixedVariant = Color(0xFF486D00),
 )
-private val Orion = Palette("orion", "Orion", OrionLight, OrionDark,
+private val Orion = Palette("orion", "Nova", OrionLight, OrionDark,
     OrionDark.copy(background = Color(0xFF1E1E2E), surface = Color(0xFF1E1E2E), surfaceDim = Color(0xFF1E1E2E), surfaceBright = Color(0xFF4A4A5B), surfaceContainerLowest = Color(0xFF161625), surfaceContainerLow = Color(0xFF242434),
         surfaceContainer = Color(0xFF2A2B3B), surfaceContainerHigh = Color(0xFF333344), surfaceContainerHighest = Color(0xFF3C3C4D), surfaceVariant = Color(0xFF3C3C4D), onSurfaceVariant = Color(0xFFBAB9D5), outlineVariant = Color(0xFF4E4E66)),
     OrionDark.copy(background = Color.Black, surface = Color.Black, surfaceDim = Color.Black, surfaceContainerLowest = Color.Black, surfaceContainerLow = Color(0xFF0E0E12),
