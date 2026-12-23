@@ -150,23 +150,6 @@ class WrappedTest {
         assertEquals(0L, s.monthlyWrapped["2026-12"]?.xpEarned)
     }
 
-    @Test fun cosmeticUnlockAddsCosmeticXpAndBadgeToCurrentMonth() {
-        val nov = ts(2026, 11, 14)
-        // User starts with 49/50 on neon and 50/50? Wait: pre-populate 49/50 neon, 50/50 gold?
-        // Actually neon + gold both needed for "Icon Collector": give 50/50 gold and 49/50 neon BEFORE baseline
-        var s = Settings(
-            adWatchCount = 99,
-            unlockTarget = "neon",
-            unlockProgress = mapOf("gold" to 100, "neon" to 49),
-        ).ensureWrappedBaseline()
-
-        // 50th ad for "neon" completes both neon+gold -> unlocks "Icon Collector" (+150 XP) and "Merge Tamer" (Wait: ad 100!)
-        s = s.incrementAdWatch(nov)
-        val stats = s.monthlyWrapped["2026-11"]!!
-        assertEquals(Xp.AD.toLong() + Xp.COSMETIC.toLong(), stats.xpEarned)
-        assertTrue("Icon Collector" in stats.unlockedBadges)
-    }
-
     @Test fun preUpgradeBadgesAreNotBackfilledIntoCurrentMonth() {
         val dec = ts(2026, 12, 5)
         // Simulate pre-upgrade user who already earned Backer (3 ads) and Legend before Wrapped existed

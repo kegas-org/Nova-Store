@@ -165,7 +165,7 @@ class LogicTest {
 
     @Test fun submissionUrls() {
         val u = submissionIssueUrl("[]", 2, "Foo", "1.5.5")
-        assertTrue(u.startsWith("https://github.com/RookieEnough/Orion-Data/issues/new?title="))
+        assertTrue(u.startsWith("https://github.com/kega-dev/Nova-Data/issues/new?title="))
         assertTrue(enc("App Submission [2 Apps] - Foo") in u)
         val body = bundleIssueBody("T", "D", "fa-bolt", "c", listOf("a", "zz"), listOf(AppItem(id = "a", name = "A", packageName = "p.a")), null)
         assertTrue("- **A** (`a`) · `p.a`" in body)
@@ -1162,21 +1162,15 @@ class LogicTest {
     }
 
     @Test fun defaultsMirrorUrlsAligned() {
-        assertEquals(4, Defaults.CONFIG_URLS.size)
+        assertEquals(2, Defaults.CONFIG_URLS.size)
         assertEquals(Defaults.CONFIG_URLS.size, Defaults.APPS_URLS.size)
         assertEquals(Defaults.CONFIG_URLS.size, Defaults.MIRROR_URLS.size)
         assertEquals(Defaults.CONFIG_URLS.size, Defaults.MIRROR_LABELS.size)
-        assertEquals(listOf("GitHub", "GitLab", "Codeberg", "JSDelivr"), Defaults.MIRROR_LABELS)
-        assertEquals("https://gitlab.com/Grininja/orion-data/-/raw/main/config.json", Defaults.CONFIG_URLS[1])
-        assertEquals("https://codeberg.org/RookieZ/Orion-Data/raw/branch/main/config.json", Defaults.CONFIG_URLS[2])
-        assertEquals("https://raw.githubusercontent.com/RookieEnough/Orion-Data/data/apps.json", Defaults.APPS_URLS[0])
-        assertEquals("https://gitlab.com/Grininja/orion-data/-/raw/data/apps.json", Defaults.APPS_URLS[1])
-        assertEquals("https://codeberg.org/RookieZ/Orion-Data/raw/branch/data/apps.json", Defaults.APPS_URLS[2])
-        assertEquals("https://cdn.jsdelivr.net/gh/RookieEnough/Orion-Data@data/apps.json", Defaults.APPS_URLS[3])
-        assertEquals("https://raw.githubusercontent.com/RookieEnough/Orion-Data/data/mirror.json", Defaults.MIRROR_URLS[0])
-        assertEquals("https://gitlab.com/Grininja/orion-data/-/raw/data/mirror.json", Defaults.MIRROR_URLS[1])
-        assertEquals("https://codeberg.org/RookieZ/Orion-Data/raw/branch/data/mirror.json", Defaults.MIRROR_URLS[2])
-        assertEquals("https://cdn.jsdelivr.net/gh/RookieEnough/Orion-Data@data/mirror.json", Defaults.MIRROR_URLS[3])
+        assertEquals(listOf("GitHub", "JSDelivr"), Defaults.MIRROR_LABELS)
+        assertEquals("https://raw.githubusercontent.com/kega-dev/Nova-Data/data/apps.json", Defaults.APPS_URLS[0])
+        assertEquals("https://cdn.jsdelivr.net/gh/kega-dev/Nova-Data@data/apps.json", Defaults.APPS_URLS[1])
+        assertEquals("https://raw.githubusercontent.com/kega-dev/Nova-Data/data/mirror.json", Defaults.MIRROR_URLS[0])
+        assertEquals("https://cdn.jsdelivr.net/gh/kega-dev/Nova-Data@data/mirror.json", Defaults.MIRROR_URLS[1])
     }
 
     @Test fun mirrorFallbackStaysOnSingleHost() = kotlinx.coroutines.runBlocking {
@@ -2966,7 +2960,6 @@ class LogicTest {
         val ytBase = AppItem(
             id = "youtube-revanced",
             name = "YouTube Morphe",
-            repoUrl = "https://gitlab.com/Grininja/community-builds",
             gitlabRepo = "Grininja/community-builds",
             releaseKeyword = "youtube-universal",
             packageName = "app.morphe.android.youtube",
@@ -2974,7 +2967,6 @@ class LogicTest {
         val musicBase = AppItem(
             id = "yt-music-revanced",
             name = "YT Music Morphe",
-            repoUrl = "https://gitlab.com/Grininja/community-builds",
             gitlabRepo = "Grininja/community-builds",
             releaseKeyword = "music",
             packageName = "app.morphe.android.apps.youtube.music",

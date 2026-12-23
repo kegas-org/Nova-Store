@@ -156,7 +156,6 @@ object Defaults {
     /** GitHub first, then GitLab, Codeberg, and JSDelivr mirrors for networks blocking or throttling a host. */
     val CONFIG_URLS = listOf(
         "https://raw.githubusercontent.com/kega-dev/Nova-Data/main/config.json",
-        "https://gitlab.com/Grininja/orion-data/-/raw/main/config.json",
         "https://cdn.jsdelivr.net/gh/kega-dev/Nova-Data@main/config.json",
     )
     /**
@@ -171,15 +170,13 @@ object Defaults {
      */
     val APPS_URLS = listOf(
         "https://raw.githubusercontent.com/kega-dev/Nova-Data/data/apps.json",
-        "https://gitlab.com/Grininja/orion-data/-/raw/data/apps.json",
         "https://cdn.jsdelivr.net/gh/kega-dev/Nova-Data@data/apps.json",
     )
     val MIRROR_URLS = listOf(
         "https://raw.githubusercontent.com/kega-dev/Nova-Data/data/mirror.json",
-        "https://gitlab.com/Grininja/orion-data/-/raw/data/mirror.json",
         "https://cdn.jsdelivr.net/gh/kega-dev/Nova-Data@data/mirror.json",
     )
-    val MIRROR_LABELS = listOf("GitHub", "GitLab", "Codeberg", "JSDelivr")
+    val MIRROR_LABELS = listOf("GitHub", "JSDelivr")
     val MICROG_DEPENDENT_APPS = setOf("youtube-revanced", "yt-music-revanced", "google-photos-revanced")
     const val MICROG_INFO_URL = "https://github.com/microg/GmsCore/wiki"
     val DEV_SOCIALS = SocialLinks("https://github.com/RookieEnough", "https://x.com/_Rookie_Z", "https://discord.com/invite/CrM6y4ujnq", "https://www.buymeacoffee.com/rookiez")
