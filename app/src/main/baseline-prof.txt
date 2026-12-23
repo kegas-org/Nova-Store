@@ -1,2 +1,2 @@
-HSPLcom/orion/store/**;->**(**)**
-Lcom/orion/store/**;
+HSPLstore/knova/app/**;->**(**)**
+Lstore/knova/app/**;

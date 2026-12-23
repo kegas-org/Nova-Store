@@ -10,4 +10,4 @@
     android:canRetrieveWindowContent="true"
     android:description="@string/cache_cleaner_service_desc"
     android:notificationTimeout="80"
-    android:settingsActivity="com.orion.store.MainActivity" />
+    android:settingsActivity="store.knova.app.MainActivity" />

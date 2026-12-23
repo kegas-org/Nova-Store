@@ -9,10 +9,10 @@ plugins {
 val keystore = rootProject.file("keystore.properties").takeIf { it.exists() }?.let { f -> Properties().apply { f.inputStream().use(::load) } }
 
 android {
-    namespace = "com.orion.store"
+    namespace = "store.knova.app"
     compileSdk = 37
     defaultConfig {
-        applicationId = "com.kegas.novastore"
+        applicationId = "store.knova.app"
         minSdk = 24
         targetSdk = 35
         versionCode = 58
