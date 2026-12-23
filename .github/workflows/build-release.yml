@@ -33,17 +33,17 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          if [ -n "$KEYSTORE_BASE64" ]; then
-            echo "$KEYSTORE_BASE64" | base64 -d > orion-release.keystore
-          else
-            keytool -genkey -v -keystore orion-release.keystore -alias nova -keyalg RSA -keysize 2048 -validity 10000 -storepass android -keypass android -dname "CN=NovaStore,O=Android,C=US"
-            KEYSTORE_PASSWORD="android"
-            KEY_ALIAS="nova"
-            KEY_PASSWORD="android"
-          fi
+          for v in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [ -z "${!v}" ]; then
+              echo "::error::Secret $v is not set"
+              exit 1
+            fi
+          done
+
+          echo "$KEYSTORE_BASE64" | base64 -d > knova-release.keystore
 
           cat > keystore.properties << EOF
-          storeFile=orion-release.keystore
+          storeFile=knova-release.keystore
           storePassword=$KEYSTORE_PASSWORD
           keyAlias=$KEY_ALIAS
           keyPassword=$KEY_PASSWORD
@@ -57,5 +57,5 @@ jobs:
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: nova-store-release-apk
+          name: knova-store-release-apk
           path: app/build/outputs/apk/release/*.apk
