@@ -70,7 +70,7 @@ data class NetSecurity(
     val isCaptivePortal: Boolean = false, val isHiddenSsid: Boolean = false, val encryptionType: String = "UNKNOWN", val dnsServers: List<String> = emptyList(),
 )
 
-/** Bridges activity-result launches (installer, document picker) from non-UI code. Set by OrionActivity. */
+/** Bridges activity-result launches (installer, document picker) from non-UI code. Set by KnovaActivity. */
 object ResultHost {
     var launch: ((Intent, (Int, Intent?) -> Unit) -> Unit)? = null
     suspend fun run(i: Intent): Pair<Int, Intent?> = suspendCancellableCoroutine { c ->

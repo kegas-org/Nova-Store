@@ -81,7 +81,7 @@ private val NAV = listOf(
 private val NAV_BY_KEY = NAV.associateBy { it.tab.name.lowercase() }
 
 @Composable
-fun OrionRoot(vm: MainViewModel) {
+fun KnovaRoot(vm: MainViewModel) {
     val s by vm.settings.collectAsState(); val d by vm.data.collectAsState()
     val act = LocalActivity.current
     val view = LocalView.current
@@ -90,7 +90,7 @@ fun OrionRoot(vm: MainViewModel) {
     // The window's own width (it changes with split screen, freeform and folding), read once here for every screen
     val win = with(LocalDensity.current) { androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width.toDp() }
     CompositionLocalProvider(LocalVm provides vm, LocalS provides s, LocalD provides d, LocalWidthClass provides widthClassOf(win)) {
-        OrionTheme(s) { ThemeRevealHost {
+        KnovaTheme(s) { ThemeRevealHost {
             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) { SharedTransitionLayout(if (Device.isTv) Modifier.padding(horizontal = 48.dp, vertical = 27.dp) else Modifier) { CompositionLocalProvider(LocalShared provides this) {
                 Box(Modifier.fillMaxSize()) {
                 BackHandler { if (!vm.back()) act?.finish() }
@@ -103,7 +103,7 @@ fun OrionRoot(vm: MainViewModel) {
                     when (it) { 0 -> ForcedGate(vm); 1 -> Maintenance(vm); else -> Home(vm) }
                 }
                 Overlays(vm)
-                SnackbarHost(vm.snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 24.dp)) { OrionMessage(it) }
+                SnackbarHost(vm.snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 24.dp)) { KnovaMessage(it) }
                 }
             } } }
         } }
@@ -487,7 +487,7 @@ private fun ExpressiveDock(vm: MainViewModel, items: List<NavItem>, updates: Int
 
 /** A short message along the bottom: the same job as a snackbar, drawn as an expressive card instead of a plain white bar. */
 @Composable
-private fun OrionMessage(data: SnackbarData) {
+private fun KnovaMessage(data: SnackbarData) {
     val cs = MaterialTheme.colorScheme
     Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = cs.primaryContainer, shadowElevation = 6.dp) {
         Row(Modifier.padding(start = 12.dp, end = 6.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -698,7 +698,7 @@ private fun Overlays(vm: MainViewModel) {
         Surface(Modifier.fillMaxSize().trapFocus(), color = MaterialTheme.colorScheme.surface) { SettingsScreen(vm) }
     }
     AnimatedVisibility(Overlay.GUIDE in vm.overlays, enter = slideInVertically { it / 4 } + fadeIn(), exit = slideOutVertically { it / 4 } + fadeOut()) {
-        Surface(Modifier.fillMaxSize().trapFocus(), color = MaterialTheme.colorScheme.surface) { KnowOrionScreen(vm) { vm.close(Overlay.GUIDE) } }
+        Surface(Modifier.fillMaxSize().trapFocus(), color = MaterialTheme.colorScheme.surface) { KnowKnovaScreen(vm) { vm.close(Overlay.GUIDE) } }
     }
     AnimatedVisibility(Overlay.WRAPPED in vm.overlays, enter = slideInVertically { it / 5 } + fadeIn(), exit = slideOutVertically { it / 5 } + fadeOut()) {
         Surface(Modifier.fillMaxSize().trapFocus(), color = MaterialTheme.colorScheme.surface) { WrappedScreen(vm) }

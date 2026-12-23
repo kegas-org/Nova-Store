@@ -35,11 +35,11 @@ import androidx.lifecycle.viewModelScope
 import coil3.imageLoader
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
-import store.knova.app.OrionActivity
+import store.knova.app.KnovaActivity
 import store.knova.app.R
 import store.knova.app.AutoUpdate
 import store.knova.app.data.*
-import store.knova.app.platform.OrionSounds
+import store.knova.app.platform.KnovaSounds
 import store.knova.app.platform.SoundEvent
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonObject
@@ -669,7 +669,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
 
     /** Explicit-amplitude waveforms, the same ones the web build played through Capacitor Haptics. Predefined effects and
      *  view haptic constants are skipped: some actuators and skins (and a disabled system touch-feedback setting) silence them. */
-    fun sound(e: SoundEvent) = OrionSounds.play(s, e)
+    fun sound(e: SoundEvent) = KnovaSounds.play(s, e)
 
     fun haptic(h: H, click: Boolean = true) {
         if (click && (h == H.SELECTION || h == H.LIGHT)) sound(SoundEvent.CLICK)
@@ -1813,7 +1813,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     private fun notifyReady(app: AppItem, file: String) = runCatching {
-        val i = Intent(ctx, OrionActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("appId", app.id).putExtra("fileName", file)
+        val i = Intent(ctx, KnovaActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("appId", app.id).putExtra("fileName", file)
         NotificationManagerCompat.from(ctx).notify(app.id.hashCode(), NotificationCompat.Builder(ctx, "orion_updates").setSmallIcon(android.R.drawable.stat_sys_download_done)
             .setContentTitle(ctx.getString(R.string.vm_download_complete_2)).setContentText(ctx.getString(R.string.vm_is_ready_to_install_2, app.name)).setAutoCancel(true)
             .setContentIntent(PendingIntent.getActivity(ctx, app.id.hashCode(), i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)).build())

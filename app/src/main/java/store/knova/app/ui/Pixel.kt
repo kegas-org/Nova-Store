@@ -144,7 +144,7 @@ fun PtrIndicator(state: PullToRefreshState, refreshing: Boolean, characterId: St
 
 /** Refresh style picker: a live preview that loops the refresh, then expressive shapes and pixel characters as M3 tiles. */
 @Composable
-fun PtrPickerSheet(selected: String, onSelect: (String) -> Unit, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+fun PtrPickerSheet(selected: String, onSelect: (String) -> Unit, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val cs = MaterialTheme.colorScheme; val active = ptr(selected)
     SheetTitle(stringResource(R.string.pixel_pull_to_refresh), Sym.Refresh, stringResource(R.string.pixel_pick_what_greets_your_pull))
     Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().height(148.dp).clip(RoundedCornerShape(32.dp))

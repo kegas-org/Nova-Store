@@ -1954,7 +1954,7 @@
     <string name="gate_byok_required">स्कैन करने से पहले VirusTotal API key ज़रूरी है.</string>
     <string name="gate_checking_newest">सबसे नए बिल्ड के लिए Knova Store चेक हो रहा है.</string>
     <string name="gate_download_interrupted">डाउनलोड रुक गया. ट्रांसफ़र फिर से कोशिश करें या इसे बाद के लिए सेव करें.</string>
-    <string name="gate_downloading_update">अपडेट सोर्स से OrionStore_9.9.9.apk डाउनलोड हो रहा है.</string>
+    <string name="gate_downloading_update">अपडेट सोर्स से KnovaStore_9.9.9.apk डाउनलोड हो रहा है.</string>
     <string name="gate_scanning">स्कैन हो रहा है</string>
     <string name="gate_scanning_apk">इंस्टॉल से पहले APK स्कैन हो रहा है.</string>
     <string name="gate_update_ready">अपडेट पैकेज तैयार है. अगला स्टेप चुनें.</string>

@@ -155,7 +155,7 @@ fun AppPickerList(pool: List<AppItem>, platform: String, modifier: Modifier = Mo
 fun NoticeSheet(vm: MainViewModel, onDismiss: () -> Unit) {
     val n = vm.config?.notice
     if (n == null) { LaunchedEffect(Unit) { onDismiss() }; return }
-    OrionSheet(onDismiss) {
+    KnovaSheet(onDismiss) {
         val close = LocalSheetClose.current
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 24.dp)) {
             Lead(n.title, n.message, stringResource(R.string.sheets_notice), center = true) { Blob(Sym.Campaign, cs.primary, 80, MaterialShapes.Sunny) }
@@ -168,7 +168,7 @@ fun NoticeSheet(vm: MainViewModel, onDismiss: () -> Unit) {
 // ---------------- FAQ ----------------
 
 @Composable
-fun FaqSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+fun FaqSheet(vm: MainViewModel, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val faqs = vm.config?.faqs?.takeIf { it.isNotEmpty() } ?: Defaults.FAQS
     var open by rememberSaveable { mutableIntStateOf(-1) }
     SheetTitle(stringResource(R.string.guide_faqs), Sym.HelpOutline, stringResource(R.string.sheets_common_questions_secrets))
@@ -196,7 +196,7 @@ fun FaqSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
 
 /** What's new reads GitHub Releases directly: publishing a release is the only step, no JSON to maintain. Cached for offline and rate limits. */
 @Composable
-fun ReleaseNotesSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+fun ReleaseNotesSheet(vm: MainViewModel, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val ctx = LocalContext.current
     var releases by remember { mutableStateOf<List<Release>?>(null) }; var failed by remember { mutableStateOf(false) }
     var open by remember { mutableStateOf<String?>(null) }
@@ -314,7 +314,7 @@ fun TutorialSheet(vm: MainViewModel, onDismiss: () -> Unit) = if (vm.tour) TourS
 private fun ModernUiSheet(vm: MainViewModel, onDismiss: () -> Unit) {
     var step by rememberSaveable { mutableIntStateOf(0) }
     var enable by remember { mutableStateOf(false) }; var settings by remember { mutableStateOf(false) }
-    OrionSheet({
+    KnovaSheet({
         vm.set { it.copy(hasSeenModernUITutorial = true, storeLayout = if (enable) "modern" else it.storeLayout) }
         onDismiss(); if (settings) vm.openSettings()
     }) {
@@ -344,7 +344,7 @@ private fun ModernUiSheet(vm: MainViewModel, onDismiss: () -> Unit) {
 @Composable
 private fun TourSheet(vm: MainViewModel, onDismiss: () -> Unit) {
     var step by rememberSaveable { mutableIntStateOf(0) }
-    OrionSheet({ vm.setFlag("tour", "1"); onDismiss() }) {
+    KnovaSheet({ vm.setFlag("tour", "1"); onDismiss() }) {
         val close = LocalSheetClose.current
         StepHero(TOUR_STEPS, step, TOUR_STEPS.indices)
         Column(Modifier.fillMaxWidth().padding(24.dp)) {
@@ -363,7 +363,7 @@ private fun TourSheet(vm: MainViewModel, onDismiss: () -> Unit) {
 // ---------------- Bundle preview / editor ----------------
 
 @Composable
-fun BundlePreviewSheet(vm: MainViewModel, b: BundleItem, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+fun BundlePreviewSheet(vm: MainViewModel, b: BundleItem, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val s = LocalS.current; val d = LocalD.current; val close = LocalSheetClose.current
     val removed = s.removedBundleApps[b.id].orEmpty(); val extras = s.extraBundleApps[b.id].orEmpty()
     val isShizuBundle = b.id.startsWith("shizu") || b.apps.any { it.id.startsWith("shizu:") } || vm.tab == Tab.SHIZU
@@ -484,7 +484,7 @@ internal fun initialVtWarningPage(app: AppItem, skipWarnings: Boolean, totalPage
 }
 
 @Composable
-fun VirusTotalSheet(vm: MainViewModel, app: AppItem, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+fun VirusTotalSheet(vm: MainViewModel, app: AppItem, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val s = LocalS.current; val d = LocalD.current; val close = LocalSheetClose.current
     val scope = rememberCoroutineScope(); val t = rememberSheetToast()
     val shaCopiedMsg = stringResource(R.string.sheets_sha_256_copied)
@@ -694,7 +694,7 @@ fun changeFieldGroupRes(group: String): Int = when (group) {
 fun englishFieldLabel(f: ChangeField): String = f.label
 
 @Composable
-fun ChangeRequestSheet(vm: MainViewModel, app: AppItem, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+fun ChangeRequestSheet(vm: MainViewModel, app: AppItem, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val close = LocalSheetClose.current
     val ctx = LocalContext.current
     val fields = remember(app.platform) { changeFields(app.platform) }
@@ -789,7 +789,7 @@ private val WELCOME_POINTS = listOf(
 
 /** One-time hero for the native switch, shown after updating over the web app and on a fresh install alike. */
 @Composable
-fun WelcomeSheet(vm: MainViewModel) = OrionSheet(vm::finishWelcome) {
+fun WelcomeSheet(vm: MainViewModel) = KnovaSheet(vm::finishWelcome) {
     val cs = MaterialTheme.colorScheme; val ty = MaterialTheme.typography; val close = LocalSheetClose.current
     val still = LocalS.current.calm
     var k by remember { mutableIntStateOf(0) }
@@ -894,7 +894,7 @@ private suspend fun resolveDevAvatarUrl(name: String, apps: List<AppItem>, autho
 
 /** Every app by one developer across catalog, Orbit, Relay and Magisk, with profile avatar from GitHub/GitLab/Codeberg. */
 @Composable
-fun DevSheet(vm: MainViewModel, dev: String, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+fun DevSheet(vm: MainViewModel, dev: String, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val d = LocalD.current; val cs = MaterialTheme.colorScheme; val ty = MaterialTheme.typography; val s = LocalS.current
     val name = dev.trim()
     val orbitApps = remember(d.orbit, s.orbitMinAgeDays, s.orbitIncludePre, s.appStreams, s.installedVersions) {
@@ -996,7 +996,7 @@ fun pickedOptions(on: Set<String>, installer: String) =
 
 /** Beyond install: pm install switches for one APK, last picks preselected. Installs through root or Shizuku. */
 @Composable
-fun InstallOptionsSheet(vm: MainViewModel, app: AppItem, file: String, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+fun InstallOptionsSheet(vm: MainViewModel, app: AppItem, file: String, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val s = LocalS.current; val close = LocalSheetClose.current; val cs = MaterialTheme.colorScheme
     var on by remember { mutableStateOf(s.installFlags.filterNot { it.startsWith("installer=") }.toSet()) }
     var installer by remember { mutableStateOf(s.installFlags.firstOrNull { it.startsWith("installer=") }?.substringAfter('=').orEmpty()) }

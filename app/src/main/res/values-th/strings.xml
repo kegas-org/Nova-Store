@@ -1958,7 +1958,7 @@
     <string name="gate_byok_required">ต้องใส่คีย์ VirusTotal API ก่อนถึงจะสแกนได้</string>
     <string name="gate_checking_newest">กำลังเช็กบิลด์ใหม่สุดของ Knova Store</string>
     <string name="gate_download_interrupted">โหลดสะดุด กดลองโหลดใหม่หรือค่อยเซฟทีหลัง</string>
-    <string name="gate_downloading_update">กำลังโหลด OrionStore_9.9.9.apk จากเซิร์ฟเวอร์อัปเดต</string>
+    <string name="gate_downloading_update">กำลังโหลด KnovaStore_9.9.9.apk จากเซิร์ฟเวอร์อัปเดต</string>
     <string name="gate_scanning">กำลังสแกน</string>
     <string name="gate_scanning_apk">กำลังสแกนไฟล์ APK ก่อนติดตั้ง</string>
     <string name="gate_update_ready">ไฟล์อัปเดตพร้อมแล้ว เลือกขั้นตอนต่อไปได้เลย</string>

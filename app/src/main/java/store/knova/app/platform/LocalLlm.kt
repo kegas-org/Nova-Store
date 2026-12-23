@@ -111,7 +111,7 @@ object LocalLlm {
     fun close() { runCatching { engine?.close() }; engine = null; loaded = null }
 
     /** One reply from the on-device model, streamed into [onText] as it grows. The engine stays loaded between messages. */
-    suspend fun chat(ctx: Context, m: Model, system: String, turns: List<OrionAi.Turn>, onText: (String) -> Unit): String = withContext(Dispatchers.Default) {
+    suspend fun chat(ctx: Context, m: Model, system: String, turns: List<KnovaAi.Turn>, onText: (String) -> Unit): String = withContext(Dispatchers.Default) {
         if (!supported) throw AiError("On-device AI needs a 64-bit ARM phone.")
         lock.withLock {
             val f = file(m)?.takeIf { ready(m) } ?: throw AiError("Download ${m.name} in AI settings first.")

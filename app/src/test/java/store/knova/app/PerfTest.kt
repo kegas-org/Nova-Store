@@ -28,7 +28,7 @@ class PerfTest {
     private fun frame(ms: Long, first: Boolean = false) = shadowOf(window).reportOnFrameMetricsAvailable(
         FrameMetricsBuilder().setMetric(FrameMetrics.LAYOUT_MEASURE_DURATION, ms * 1_000_000).setMetric(FrameMetrics.FIRST_DRAW_FRAME, if (first) 1 else 0).build(), 0)
     private fun wait5s() = shadowOf(looper).idleFor(Duration.ofSeconds(5))
-    private fun lines() = ShadowLog.getLogsForTag("OrionPerf").orEmpty().map { it.msg }
+    private fun lines() = ShadowLog.getLogsForTag("KnovaPerf").orEmpty().map { it.msg }
 
     @Test fun reportsOnlySlowFramesAndNothingWhileIdle() {
         Perf.start(window)

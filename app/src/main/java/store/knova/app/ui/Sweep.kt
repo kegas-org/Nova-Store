@@ -91,7 +91,7 @@ fun SweepTile(modifier: Modifier = Modifier, onClick: () -> Unit) {
  * page never changes shape depending on whether Shizuku happens to be running.
  */
 @Composable
-fun SweepSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+fun SweepSheet(vm: MainViewModel, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val ctx = LocalContext.current
     val toast = rememberSheetToast()
     val scope = rememberCoroutineScope()
@@ -289,7 +289,7 @@ fun SweepSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss)
                 }
             },
         )
-        return@OrionSheet
+        return@KnovaSheet
     }
 
     if (detail == "app_caches") {
@@ -330,7 +330,7 @@ fun SweepSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss)
                 }
             },
         )
-        return@OrionSheet
+        return@KnovaSheet
     }
 
     val bucket = detail?.let { id -> junk?.firstOrNull { it.kind.name == id } }
@@ -359,7 +359,7 @@ fun SweepSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss)
                 }
             },
         )
-        return@OrionSheet
+        return@KnovaSheet
     }
 
     Row(

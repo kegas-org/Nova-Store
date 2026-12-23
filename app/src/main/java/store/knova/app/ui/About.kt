@@ -219,7 +219,7 @@ fun AboutTab(vm: MainViewModel, padding: PaddingValues) {
                 Modifier.fillMaxWidth().springClick(RoundedCornerShape(28.dp)) { vm.openWrapped(latestMonth) }.background(cs.surfaceContainerHigh).padding(16.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                OrionWrappedLogo(44.dp, cs.primaryContainer, cs.onPrimaryContainer)
+                KnovaWrappedLogo(44.dp, cs.primaryContainer, cs.onPrimaryContainer)
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
                     Text(stringResource(R.string.wrapped_title), style = MaterialTheme.typography.titleMedium)
@@ -387,7 +387,7 @@ fun DonationSheet(vm: MainViewModel, donation: DonationConfig, onDismiss: () -> 
     if (rows.isEmpty()) return
     val clip = LocalClipboardManager.current; val scope = rememberCoroutineScope()
     var open by remember { mutableStateOf<String?>(null) }; var copied by remember { mutableStateOf<String?>(null) }
-    OrionSheet(onDismiss) {
+    KnovaSheet(onDismiss) {
         SheetTitle(stringResource(R.string.about_support_orion), Sym.Favorite, stringResource(R.string.about_choose_a_payment_method_to_support))
         rows.forEach { r ->
             Card({ open = if (open == r.key) null else r.key }, Modifier.padding(horizontal = 16.dp, vertical = 5.dp).fillMaxWidth(), shape = RoundedCornerShape(24.dp),
@@ -423,7 +423,7 @@ fun LeaderboardSheet(vm: MainViewModel, onDismiss: () -> Unit, onSubmit: () -> U
         runCatching { json.decodeFromString(ListSerializer(LeaderboardEntry.serializer()), Net.text(WORKER_URL)).sortedByDescending { it.xp } }.onSuccess { entries = it }.onFailure { error = true }
     }
     val cooldown = s.lastSubmissionTime > 0 && System.currentTimeMillis() - s.lastSubmissionTime < 3_600_000
-    OrionSheet(onDismiss) {
+    KnovaSheet(onDismiss) {
         SheetTitle(stringResource(R.string.about_hall_of_fame_2), Sym.EmojiEvents, stringResource(R.string.about_global_top_contributors))
         Box(Modifier.fillMaxWidth().heightIn(min = 240.dp, max = 560.dp), contentAlignment = Alignment.Center) {
             val list = entries
@@ -558,7 +558,7 @@ fun LeaderboardSubmitSheet(vm: MainViewModel, onDismiss: () -> Unit) {
         if (err.isNotEmpty()) return
         status = "processing"; scope.launch { delay(2500); if (sim) { status = "success"; vm.sound(SoundEvent.LEADERBOARD_SUBMIT) } else network() }
     }
-    OrionSheet(onDismiss) {
+    KnovaSheet(onDismiss) {
         SheetTitle(stringResource(R.string.about_fame_gate), Sym.MilitaryTech, stringResource(R.string.about_join_the_legends))
         AnimatedContent(status, Modifier.fillMaxWidth(), label = "gate") { st ->
             Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {

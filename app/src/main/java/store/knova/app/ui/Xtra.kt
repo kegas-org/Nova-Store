@@ -161,7 +161,7 @@ private fun parseUad(raw: String): Map<String, Uad> {
 }
 
 @Composable
-fun GuardianSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+fun GuardianSheet(vm: MainViewModel, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val tracker = vm.tracker; val scope = rememberCoroutineScope(); val clip = LocalClipboardManager.current; val toast = rememberSheetToast()
     val ctx = LocalContext.current
     val loadDbFailMsg = stringResource(R.string.xtra_failed_to_load_debloat_database)
@@ -587,7 +587,7 @@ private fun Advisory() {
 }
 
 @Composable
-fun SentinelSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+fun SentinelSheet(vm: MainViewModel, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val ctx = LocalContext.current; val tracker = vm.tracker; val scope = rememberCoroutineScope(); val clip = LocalClipboardManager.current; val toast = rememberSheetToast()
     val netScanFailMsg = stringResource(R.string.xtra_failed_to_run_network_scan)
     val gettingAppsMsg = stringResource(R.string.xtra_getting_app_list)

@@ -1954,7 +1954,7 @@
     <string name="gate_byok_required">Kailangan ng VirusTotal API key bago ka makapag-scan.</string>
     <string name="gate_checking_newest">Chine-check ang Knova Store para sa pinakabagong build.</string>
     <string name="gate_download_interrupted">Naputol ang download. Subukan ulit ang transfer o i-save ito mamaya.</string>
-    <string name="gate_downloading_update">Dina-download ang OrionStore_9.9.9.apk mula sa source ng update.</string>
+    <string name="gate_downloading_update">Dina-download ang KnovaStore_9.9.9.apk mula sa source ng update.</string>
     <string name="gate_scanning">Nag-i-scan</string>
     <string name="gate_scanning_apk">Ini-scan ang APK bago i-install.</string>
     <string name="gate_update_ready">Handa na ang update package. Piliin ang susunod na hakbang.</string>

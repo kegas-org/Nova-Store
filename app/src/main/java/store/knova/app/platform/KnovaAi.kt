@@ -31,7 +31,7 @@ enum class AiProvider(val id: String, val label: String, val base: String, val m
 
 class AiError(msg: String) : Exception(msg)
 
-object OrionAi {
+object KnovaAi {
     data class Turn(val user: Boolean, val text: String)
     data class Answer(val reply: String, val picks: List<Int>, val features: List<Int> = emptyList())
 
@@ -63,7 +63,7 @@ object OrionAi {
 - Reply in the language the user writes in. Plain text only, no markdown, under 120 words.
 - About Knova: Android, PC and TV catalogs, auto-updates, Guardian and Sentinel security tools, backups, themes and palettes, XP and badges.
 - The user is on ${if (tv) "an Android TV, so prefer TV apps, then Android apps" else "an Android phone, so prefer Android apps"}. Suggest PC apps only when asked for PC or Windows software.""")
-        if (full) { append("\n\nOrion guide (number chapter / feature: what it does):\n"); guide.forEachIndexed { i, (t, b) -> append('g').append(i).append(' ').append(t).append(": ").append(b).append('\n') } }
+        if (full) { append("\n\nKnova guide (number chapter / feature: what it does):\n"); guide.forEachIndexed { i, (t, b) -> append('g').append(i).append(' ').append(t).append(": ").append(b).append('\n') } }
         if (!full) { append("\nCatalog categories: "); append(catalog.map { it.category }.filter { it.isNotBlank() }.distinct().sorted().joinToString(", ")); return@buildString }
         append("\n\nCatalog (number name), grouped by platform and category:\n")
         catalog.withIndex().groupBy { it.value.platform.ifBlank { "Android" } }.forEach { (platform, apps) ->

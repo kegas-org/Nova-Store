@@ -13,10 +13,10 @@ import android.view.Window
  * slow. Android reports each frame after drawing it, on a background thread, so an idle screen costs nothing and it can stay
  * on in release builds.
  *
- * Read it with: `adb logcat -s OrionPerf`
+ * Read it with: `adb logcat -s KnovaPerf`
  */
 object Perf {
-    private const val TAG = "OrionPerf"
+    private const val TAG = "KnovaPerf"
     private const val REPORT_EVERY_MS = 5_000L
     private const val SLOW_FRAME_MS = 32L
 

@@ -13,13 +13,13 @@ import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import store.knova.app.ui.Store
 import java.util.concurrent.TimeUnit
 
-class OrionApp : Application(), SingletonImageLoader.Factory {
+class KnovaApp : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
         // Before anything can read them: after process death Android restores the activity with saved state, which skips
         // the code path that used to create them, and the first settings read on start crashed the launch
         Store.init(this); store.knova.app.platform.Downloads.attach(this)
-        store.knova.app.platform.OrionSounds.init(this)
+        store.knova.app.platform.KnovaSounds.init(this)
         Net.init(this)
         Device.isTv = getSystemService(android.app.UiModeManager::class.java)?.currentModeType == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION ||
             packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK)

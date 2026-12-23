@@ -474,7 +474,7 @@ val LocalSheetClose = staticCompositionLocalOf<() -> Unit> { {} }
 /** Standard sheet: skip partial state, edge-to-edge, scrollable content supplied by caller. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun OrionSheet(onDismiss: () -> Unit, dismissible: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
+fun KnovaSheet(onDismiss: () -> Unit, dismissible: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
     val canHide by rememberUpdatedState(dismissible)
     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { it != SheetValue.Hidden || canHide }); val scope = rememberCoroutineScope()
     val dismiss by rememberUpdatedState(onDismiss)

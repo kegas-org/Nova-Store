@@ -51,8 +51,8 @@ import store.knova.app.platform.AiProvider
 import store.knova.app.platform.DlStatus
 import store.knova.app.platform.Downloads
 import store.knova.app.platform.LocalLlm
-import store.knova.app.platform.OrionAi
-import store.knova.app.platform.OrionSounds
+import store.knova.app.platform.KnovaAi
+import store.knova.app.platform.KnovaSounds
 import store.knova.app.platform.SoundEvent
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
@@ -81,7 +81,7 @@ class AiSession {
     fun stop() { job?.cancel(); job = null }
 
     /** Whether the chosen provider can answer: a key for cloud ones, an address for Custom, a downloaded model for On device. */
-    fun ready(s: Settings, p: AiProvider = OrionAi.provider(s.aiProvider)) = when (p) {
+    fun ready(s: Settings, p: AiProvider = KnovaAi.provider(s.aiProvider)) = when (p) {
         AiProvider.LOCAL -> LocalLlm.model(s.aiLocalModel)?.let(LocalLlm::ready) == true
         AiProvider.CUSTOM -> s.aiBaseUrl.isNotBlank()
         else -> s.aiKeys[p.id].orEmpty().isNotBlank()
@@ -89,7 +89,7 @@ class AiSession {
 
     fun send(vm: MainViewModel, text: String) {
         val q = text.trim(); if (q.isEmpty() || busy) return
-        val s = vm.s; val p = OrionAi.provider(s.aiProvider); val local = p == AiProvider.LOCAL
+        val s = vm.s; val p = KnovaAi.provider(s.aiProvider); val local = p == AiProvider.LOCAL
         val history = messages.filter { !it.error && it.raw.isNotBlank() }.takeLast(if (local) 2 else 10)
         messages += AiMsg(true, q); val reply = AiMsg(false, ""); messages += reply; busy = true
         vm.sound(SoundEvent.AI_SEND); vm.haptic(H.LIGHT, click = false)
@@ -98,19 +98,19 @@ class AiSession {
                 val guideText = guideText(vm.getApplication())
                 val all = vm.allApps()
                 val now = all.size * 31 + all.sumOf { it.id.hashCode() }
-                if (now != sig || system.isEmpty() || local != forLocal) { catalog = all; sig = now; forLocal = local; system = OrionAi.system(Device.isTv, all, guideText, full = !local) }
+                if (now != sig || system.isEmpty() || local != forLocal) { catalog = all; sig = now; forLocal = local; system = KnovaAi.system(Device.isTv, all, guideText, full = !local) }
                 // This message's local matches, plus what was already suggested so follow-ups like "something lighter" still have it
                 val earlier = history.flatMap { m -> m.apps.map { catalog.indexOf(it) } }.filter { it >= 0 }.takeLast(5)
-                val ids = (OrionAi.matches(catalog, q, if (local) 4 else 20) + earlier).distinct()
+                val ids = (KnovaAi.matches(catalog, q, if (local) 4 else 20) + earlier).distinct()
                 val up = vm.updates.map { it.id }.toSet()
                 val mine = catalog.withIndex().filter { it.value.id in s.installedVersions }.take(if (local) 6 else 60)
                     .joinToString("; ") { (i, a) -> "$i ${a.name}" + if (a.id in up) " (update ready)" else "" }.ifEmpty { "none" }
-                val turns = history.map { OrionAi.Turn(it.user, it.raw) } + OrionAi.Turn(true, q + "\n\nOn this phone: $mine\n" + OrionAi.describe(catalog, ids, if (local) 24 else 110) +
-                    if (local) OrionAi.guideMatches(guideText, q, 3).joinToString("") { "\nOrion guide g$it ${guideText[it].first}: ${guideText[it].second}" } else "")
-                val show: (String) -> Unit = { t -> reply.text = OrionAi.parse(t).reply }
+                val turns = history.map { KnovaAi.Turn(it.user, it.raw) } + KnovaAi.Turn(true, q + "\n\nOn this phone: $mine\n" + KnovaAi.describe(catalog, ids, if (local) 24 else 110) +
+                    if (local) KnovaAi.guideMatches(guideText, q, 3).joinToString("") { "\nKnova guide g$it ${guideText[it].first}: ${guideText[it].second}" } else "")
+                val show: (String) -> Unit = { t -> reply.text = KnovaAi.parse(t).reply }
                 val raw = if (local) LocalLlm.chat(vm.getApplication(), LocalLlm.model(s.aiLocalModel) ?: throw AiError(vm.getApplication<android.app.Application>().getString(R.string.ai_pick_on_device_model)), system, turns, show)
-                    else OrionAi.stream(p, s.aiKeys[p.id].orEmpty(), s.aiModels[p.id].orEmpty(), s.aiBaseUrl, system, turns, show)
-                val ans = OrionAi.parse(raw)
+                    else KnovaAi.stream(p, s.aiKeys[p.id].orEmpty(), s.aiModels[p.id].orEmpty(), s.aiBaseUrl, system, turns, show)
+                val ans = KnovaAi.parse(raw)
                 reply.raw = raw; reply.text = ans.reply; reply.apps = ans.picks.mapNotNull { catalog.getOrNull(it) }.distinctBy { it.id }.take(6)
                 reply.features = ans.features.mapNotNull { GUIDE.getOrNull(it)?.second }.filter { it.go != null }.take(3)
                 vm.sound(SoundEvent.AI_RECEIVE); vm.haptic(H.SUCCESS)
@@ -153,7 +153,7 @@ private fun AiOrb(size: androidx.compose.ui.unit.Dp, fast: Boolean, icon: ImageV
 fun AiScreen(vm: MainViewModel, onClose: () -> Unit) {
     BackHandler(vm.selectedApp == null, onBack = onClose)
     val s = LocalS.current; val cs = MaterialTheme.colorScheme; val ai = vm.ai
-    val p = OrionAi.provider(s.aiProvider)
+    val p = KnovaAi.provider(s.aiProvider)
     val dl by Downloads.state.collectAsState()
     val ready = remember(s, dl) { ai.ready(s, p) }
     var settings by remember { mutableStateOf(false) }
@@ -344,10 +344,10 @@ private fun AiInput(text: String, onText: (String) -> Unit, busy: Boolean, onSto
 
 /** Provider, key, model and sounds. Keys are saved per provider, so switching back and forth keeps each one. */
 @Composable
-fun AiSettingsSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+fun AiSettingsSheet(vm: MainViewModel, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val s = LocalS.current; val close = LocalSheetClose.current; val cs = MaterialTheme.colorScheme; val scope = rememberCoroutineScope()
-    var prov by rememberSaveable { mutableStateOf(OrionAi.provider(s.aiProvider).id) }
-    val p = OrionAi.provider(prov)
+    var prov by rememberSaveable { mutableStateOf(KnovaAi.provider(s.aiProvider).id) }
+    val p = KnovaAi.provider(prov)
     var key by remember(prov) { mutableStateOf(s.aiKeys[prov].orEmpty()) }
     var model by remember(prov) { mutableStateOf(s.aiModels[prov].orEmpty()) }
     var base by rememberSaveable { mutableStateOf(s.aiBaseUrl) }
@@ -373,7 +373,7 @@ fun AiSettingsSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDis
                     trailingIcon = {
                         IconButton({
                             loading = true; err = null
-                            scope.launch { runCatching { OrionAi.models(p, key, base) }.onSuccess { models = it; if (it.isEmpty()) err = noModelsMsg }.onFailure { err = it.message }; loading = false }
+                            scope.launch { runCatching { KnovaAi.models(p, key, base) }.onSuccess { models = it; if (it.isEmpty()) err = noModelsMsg }.onFailure { err = it.message }; loading = false }
                         }, enabled = !loading && (key.isNotBlank() || p == AiProvider.CUSTOM)) { if (loading) LoadingIndicator(Modifier.size(24.dp)) else Icon(Sym.FilterList, stringResource(R.string.ai_browse_models)) }
                     })
                 err?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = cs.error) }
@@ -392,7 +392,7 @@ fun AiSettingsSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDis
                     Text(stringResource(R.string.ai_sound_effects), style = MaterialTheme.typography.titleMedium)
                     Text(stringResource(R.string.ai_sound_effects_desc), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
                 }
-                Switch(sounds, { sounds = it; vm.haptic(H.SELECTION, click = !it); if (it) OrionSounds.play(vm.s.copy(soundEnabled = true, aiSounds = true), SoundEvent.AI_RECEIVE, preview = true) })
+                Switch(sounds, { sounds = it; vm.haptic(H.SELECTION, click = !it); if (it) KnovaSounds.play(vm.s.copy(soundEnabled = true, aiSounds = true), SoundEvent.AI_RECEIVE, preview = true) })
             }
             CtaButton(stringResource(R.string.ai_save), {
                 vm.set { st ->
@@ -419,7 +419,7 @@ private fun ProviderPicker(p: AiProvider, onPick: (AiProvider) -> Unit) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         listOf(false to (Sym.Cloud to stringResource(R.string.ai_cloud)), true to (Sym.PhoneAndroid to stringResource(R.string.ai_on_device))).forEach { (dev, look) ->
             val on = local == dev
-            ToggleButton(on, { if (dev) onPick(AiProvider.LOCAL) else onPick(OrionAi.provider(lastCloud)) }, Modifier.weight(1f).heightIn(min = 52.dp),
+            ToggleButton(on, { if (dev) onPick(AiProvider.LOCAL) else onPick(KnovaAi.provider(lastCloud)) }, Modifier.weight(1f).heightIn(min = 52.dp),
                 shapes = ToggleButtonDefaults.shapesFor(52.dp)) {
                 Icon(look.first, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text(look.second, style = MaterialTheme.typography.titleSmall)
             }

@@ -151,7 +151,7 @@ private const val MAX_CHROMA = .3
 
 /** Palette maker: pick seed colors and a style, preview the result in every theme, save it next to the built-in palettes. */
 @Composable
-fun PaletteMakerSheet(vm: MainViewModel, editing: CustomPalette?, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+fun PaletteMakerSheet(vm: MainViewModel, editing: CustomPalette?, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val s = LocalS.current; val close = LocalSheetClose.current
     val defaultPaletteName = stringResource(R.string.palette_my_palette)
     var name by rememberSaveable { mutableStateOf(editing?.name ?: defaultPaletteName) }

@@ -30,7 +30,7 @@
     <uses-feature android:name="android.software.leanback" android:required="false" />
 
     <application
-        android:name=".OrionApp"
+        android:name=".KnovaApp"
         android:allowBackup="false"
         android:icon="@mipmap/ic_launcher"
         android:roundIcon="@mipmap/ic_launcher_round"
@@ -40,9 +40,9 @@
         android:networkSecurityConfig="@xml/network_security_config"
         android:supportsRtl="true"
         android:enableOnBackInvokedCallback="true"
-        android:theme="@style/Theme.Orion.Splash">
+        android:theme="@style/Theme.Knova.Splash">
         <activity
-            android:name=".OrionActivity"
+            android:name=".KnovaActivity"
             android:exported="true"
             android:launchMode="singleTask"
             android:windowSoftInputMode="adjustResize"
@@ -83,7 +83,7 @@
             android:excludeFromRecents="true"
             android:autoRemoveFromRecents="true"
             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
-            android:theme="@style/Theme.Orion.Installer">
+            android:theme="@style/Theme.Knova.Installer">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <action android:name="android.intent.action.INSTALL_PACKAGE" />
@@ -175,7 +175,7 @@
         <activity-alias
             android:name=".MainActivity"
             android:exported="true"
-            android:targetActivity=".OrionActivity">
+            android:targetActivity=".KnovaActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -188,7 +188,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_midnight"
             android:roundIcon="@mipmap/ic_launcher_midnight"
-            android:targetActivity=".OrionActivity">
+            android:targetActivity=".KnovaActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -200,7 +200,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_sunset"
             android:roundIcon="@mipmap/ic_launcher_sunset"
-            android:targetActivity=".OrionActivity">
+            android:targetActivity=".KnovaActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -212,7 +212,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_ocean"
             android:roundIcon="@mipmap/ic_launcher_ocean"
-            android:targetActivity=".OrionActivity">
+            android:targetActivity=".KnovaActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -224,7 +224,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_mint"
             android:roundIcon="@mipmap/ic_launcher_mint"
-            android:targetActivity=".OrionActivity">
+            android:targetActivity=".KnovaActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -236,7 +236,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_neon"
             android:roundIcon="@mipmap/ic_launcher_neon"
-            android:targetActivity=".OrionActivity">
+            android:targetActivity=".KnovaActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -248,7 +248,7 @@
             android:exported="true"
             android:icon="@mipmap/ic_launcher_gold"
             android:roundIcon="@mipmap/ic_launcher_gold"
-            android:targetActivity=".OrionActivity">
+            android:targetActivity=".KnovaActivity">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />

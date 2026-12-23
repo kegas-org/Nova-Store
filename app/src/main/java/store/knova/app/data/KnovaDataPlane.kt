@@ -10,7 +10,7 @@ package store.knova.app.data
  * Kotlin `Long` arithmetic wraps on overflow, which is exactly what FNV-1a
  * needs. Do not replace it with checked mathematics.
  */
-object OrionDataPlane {
+object KnovaDataPlane {
     private val HEX = "0123456789abcdef".toCharArray()
 
     fun fnv1a64(key: String): Long {

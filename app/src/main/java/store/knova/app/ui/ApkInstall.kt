@@ -30,13 +30,13 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import androidx.core.net.toUri
 import androidx.lifecycle.lifecycleScope
-import store.knova.app.OrionActivity
+import store.knova.app.KnovaActivity
 import store.knova.app.data.*
 import store.knova.app.platform.ApkInsights
 import store.knova.app.platform.AppTracker
 import store.knova.app.platform.DhizukuBridge
 import store.knova.app.platform.Downloads
-import store.knova.app.platform.OrionSounds
+import store.knova.app.platform.KnovaSounds
 import store.knova.app.platform.ResultHost
 import store.knova.app.platform.SoundEvent
 import store.knova.app.platform.WirelessAdb
@@ -86,7 +86,7 @@ class ApkInstallActivity : ComponentActivity() {
         read(intent)
         setContent {
             val s by Store.settings.flow.collectAsState()
-            CompositionLocalProvider(LocalS provides s) { OrionTheme(s) { Sheet(s) } }
+            CompositionLocalProvider(LocalS provides s) { KnovaTheme(s) { Sheet(s) } }
         }
     }
 
@@ -185,13 +185,13 @@ class ApkInstallActivity : ComponentActivity() {
         // The system installer reports cancel and failure alike; what is on the phone afterwards is the truth
         val now = withContext(Dispatchers.IO) { tracker.appInfo(apk.pkg) }
         val ok = err == null || (r == null && now.installed && now.versionCode == apk.code && now.versionCode != apk.installedCode)
-        if (ok) { apk.file.delete(); OrionSounds.play(s, SoundEvent.APP_INSTALL); step = ApkStep.Done(apk); return@launch }
+        if (ok) { apk.file.delete(); KnovaSounds.play(s, SoundEvent.APP_INSTALL); step = ApkStep.Done(apk); return@launch }
         val msg = err.message.orEmpty()
         if (r == null && "INSTALL_CANCELED" in msg) { step = ApkStep.Ready(apk); return@launch }
         // A connection problem is not an install failure: say what wireless debugging needs instead of a generic error
-        if (r == "adb" && "INSTALL_" !in msg) { step = ApkStep.Failed(apk, getString(R.string.apkinstall_wireless_didnt_answer), getString(R.string.apkinstall_wireless_failed_body, msg.ifBlank { getString(R.string.apkinstall_wireless_unreachable) })); OrionSounds.play(s, SoundEvent.INSTALL_BLOCKED); return@launch }
+        if (r == "adb" && "INSTALL_" !in msg) { step = ApkStep.Failed(apk, getString(R.string.apkinstall_wireless_didnt_answer), getString(R.string.apkinstall_wireless_failed_body, msg.ifBlank { getString(R.string.apkinstall_wireless_unreachable) })); KnovaSounds.play(s, SoundEvent.INSTALL_BLOCKED); return@launch }
         val (t, b) = installFailureText(this@ApkInstallActivity, msg, apk.label)
-        OrionSounds.play(s, SoundEvent.INSTALL_BLOCKED)
+        KnovaSounds.play(s, SoundEvent.INSTALL_BLOCKED)
         step = ApkStep.Failed(apk, t, b)
     }
 
@@ -220,7 +220,7 @@ class ApkInstallActivity : ComponentActivity() {
                             if (optsOn && optR != null) Note(Sym.Tune, stringResource(R.string.guide_beyond_install), stringResource(R.string.apkinstall_beyond_body, when (optR) { "root" -> "root"; "shizuku" -> "Shizuku"; else -> stringResource(R.string.apkinstall_route_name_wireless) }), cs.secondaryContainer, cs.onSecondaryContainer)
                             else if (r != null) Note(Sym.Bolt, stringResource(R.string.apkinstall_fast_install), r.second, cs.secondaryContainer, cs.onSecondaryContainer)
                             else if (WirelessAdb.supported) Note(Sym.Schedule, stringResource(R.string.apkinstall_skip_24h_wait), stringResource(R.string.apkinstall_skip_24h_body),
-                                cs.surfaceContainerHigh, cs.onSurface) { TextButton({ startActivity(Intent(this@ApkInstallActivity, OrionActivity::class.java).setData("orionstore://settings/installer".toUri())); finish() }) { Text(stringResource(R.string.apkinstall_set_up)) } }
+                                cs.surfaceContainerHigh, cs.onSurface) { TextButton({ startActivity(Intent(this@ApkInstallActivity, KnovaActivity::class.java).setData("orionstore://settings/installer".toUri())); finish() }) { Text(stringResource(R.string.apkinstall_set_up)) } }
                             InsightsCard(st.apk, ins)
                             if (optR != null) {
                                 Surface({ optsOn = !optsOn }, Modifier.fillMaxWidth().padding(top = 12.dp), shape = RoundedCornerShape(20.dp), color = if (optsOn) cs.secondaryContainer else cs.surfaceContainerHigh) {

@@ -232,7 +232,7 @@ private val GuideTop @Composable get() = WindowInsets.statusBarsIgnoringVisibili
 
 /** Know Knova: the whole app as an expressive, searchable field guide. */
 @Composable
-fun KnowOrionScreen(vm: MainViewModel, onClose: () -> Unit) {
+fun KnowKnovaScreen(vm: MainViewModel, onClose: () -> Unit) {
     BackHandler(onBack = onClose)
     val cs = MaterialTheme.colorScheme; val list = rememberLazyListState(); val scope = rememberCoroutineScope()
     var query by rememberSaveable { mutableStateOf("") }

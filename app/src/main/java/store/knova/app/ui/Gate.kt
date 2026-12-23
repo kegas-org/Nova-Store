@@ -46,7 +46,7 @@ fun ForcedGate(vm: MainViewModel) {
     val stats = if (test != null) (if (status == "scan_complete") VtStats(harmless = 70, undetected = 2) else null) else (vm.fResult ?: vm.forcedVt.result)?.stats
     val can = status == "ready_to_scan_or_install" || status == "scan_complete"
     val exported = if (test != null) status == "install_failed" else s.forcedStoreUpdate?.exported == true
-    val exportPath = if (test != null) "/storage/emulated/0/Download/OrionStore_9.9.9.apk" else vm.fExportPath
+    val exportPath = if (test != null) "/storage/emulated/0/Download/KnovaStore_9.9.9.apk" else vm.fExportPath
     val scanPct = if (test != null) (if (status == "scanning") 42f else 0f) else vm.forcedVt.progress
     val progress = if (test != null) (FORCED_TEST_PROGRESS[status] ?: 0).toFloat() else vm.fProgress.toFloat()
     val text = if (test != null) FORCED_TEST_TEXT[status]?.let { stringResource(it) }.orEmpty() else vm.fText

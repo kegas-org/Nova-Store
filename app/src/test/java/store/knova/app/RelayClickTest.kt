@@ -69,7 +69,7 @@ class RelayClickTest {
                 LocalD provides vm.d,
                 LocalWidthClass provides WidthClass.COMPACT,
             ) {
-                OrionTheme(vm.s) {
+                KnovaTheme(vm.s) {
                     Surface {
                         RelayTab(vm, PaddingValues(0.dp))
                         vm.selectedApp?.let { selected ->

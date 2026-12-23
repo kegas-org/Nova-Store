@@ -3,7 +3,7 @@ package store.knova.app
 import store.knova.app.data.Settings
 import store.knova.app.data.json
 import store.knova.app.platform.AiProvider
-import store.knova.app.platform.OrionAi
+import store.knova.app.platform.KnovaAi
 import kotlinx.serialization.json.jsonObject
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -25,19 +25,19 @@ class AiProviderTest {
     }
 
     @Test fun aimlapiEntry() {
-        val p = OrionAi.provider("aimlapi")
+        val p = KnovaAi.provider("aimlapi")
         assertEquals(AiProvider.AIMLAPI, p)
         assertEquals("AI/ML API", p.label)
         assertTrue(p.model.isNotBlank())
         assertEquals("https://aimlapi.com/app/keys", p.keyUrl)
         // The server address field only applies to Custom: the key can't be pointed at another host
-        assertEquals("https://api.aimlapi.com/v1", OrionAi.root(p, "https://evil.example/v1"))
+        assertEquals("https://api.aimlapi.com/v1", KnovaAi.root(p, "https://evil.example/v1"))
         // Nobody who saved another provider is moved
-        listOf("gemini", "openai", "claude", "openrouter", "groq", "deepseek", "mistral", "custom", "local").forEach { assertNotEquals(AiProvider.AIMLAPI, OrionAi.provider(it)) }
+        listOf("gemini", "openai", "claude", "openrouter", "groq", "deepseek", "mistral", "custom", "local").forEach { assertNotEquals(AiProvider.AIMLAPI, KnovaAi.provider(it)) }
     }
 
     @Test fun aimlapiHeaders() {
-        val r = OrionAi.authed(AiProvider.AIMLAPI, "k-123", Request.Builder().url("${OrionAi.root(AiProvider.AIMLAPI, "")}/models")).build()
+        val r = KnovaAi.authed(AiProvider.AIMLAPI, "k-123", Request.Builder().url("${KnovaAi.root(AiProvider.AIMLAPI, "")}/models")).build()
         assertEquals("api.aimlapi.com", r.url.host)
         assertEquals("https", r.url.scheme)
         assertEquals("Bearer k-123", r.header("Authorization"))
@@ -54,10 +54,10 @@ class AiProviderTest {
             {"id":"bytedance/seedance-2","type":"internal/video-generations/submit"},
             {"id":"flux/schnell","type":"openai/image-generations"},
             {"id":"text-embedding-3-small","type":"openai/embeddings"}]}""").jsonObject
-        assertEquals(listOf("google/gemini-3.5-flash-lite", "openai/gpt-4o-mini"), OrionAi.chatModels(AiProvider.AIMLAPI, list))
+        assertEquals(listOf("google/gemini-3.5-flash-lite", "openai/gpt-4o-mini"), KnovaAi.chatModels(AiProvider.AIMLAPI, list))
         // Other providers keep the name-based filter and ignore "type"
         val plain = json.parseToJsonElement("""{"data":[{"id":"llama-3.3-70b-versatile"},{"id":"whisper-large-v3"}]}""").jsonObject
-        assertEquals(listOf("llama-3.3-70b-versatile"), OrionAi.chatModels(AiProvider.GROQ, plain))
+        assertEquals(listOf("llama-3.3-70b-versatile"), KnovaAi.chatModels(AiProvider.GROQ, plain))
     }
 
     @Test fun aimlapiKeyStaysOnItsHostOnRedirect() {
@@ -75,7 +75,7 @@ class AiProviderTest {
         try {
             val loopback = InetAddress.getLoopbackAddress()
             val client = OkHttpClient.Builder().dns { listOf(loopback) }.build()
-            val req = OrionAi.authed(AiProvider.AIMLAPI, "k-123", Request.Builder().url("http://api.aimlapi.com:$port/v1/models")).build()
+            val req = KnovaAi.authed(AiProvider.AIMLAPI, "k-123", Request.Builder().url("http://api.aimlapi.com:$port/v1/models")).build()
             client.newCall(req).execute().use { assertTrue(it.isSuccessful) }
             assertEquals("Bearer k-123", seen["api.aimlapi.com/v1/models"])
             assertEquals("", seen["elsewhere.test/models"])

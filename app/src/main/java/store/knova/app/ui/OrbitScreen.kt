@@ -235,7 +235,7 @@ internal fun OrbitTokenSheet(vm: MainViewModel, onDismiss: () -> Unit) {
     var newRepo by remember { mutableStateOf("") }
     var newRepoTok by remember { mutableStateOf("") }
     var show by remember { mutableStateOf(false) }
-    OrionSheet(onDismiss) {
+    KnovaSheet(onDismiss) {
         SheetTitle(stringResource(R.string.guide_source_tokens), Sym.Key, stringResource(R.string.orbit_paste_token_link_makes_one))
         Column(Modifier.weight(1f, false).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(stringResource(R.string.orbit_token_explanation), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -317,7 +317,7 @@ private fun OrbitHello(vm: MainViewModel) {
 
 /** What a pasted link can be. Forgejo uses the same path as Codeberg, so it is not listed on its own. */
 @Composable
-private fun OrbitSourcesSheet(onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+private fun OrbitSourcesSheet(onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val rows = OrbitSource.entries.filter { it != OrbitSource.FORGEJO }
     SheetTitle(stringResource(R.string.xtra_sources), Sym.Info, stringResource(R.string.orbit_paste_one_of_these_links))
     Column(Modifier.weight(1f, false).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
@@ -566,7 +566,7 @@ private fun Modifier.combinedClickableOrbit(onClick: () -> Unit, onLong: () -> U
 /** Add by link, or edit an entry: the source is read as you type, a preview shows what Knova found, and the fine controls
  *  (APK filter, pre-releases, version pattern, icon, screenshots) sit folded under the preview. */
 @Composable
-fun OrbitAddSheet(vm: MainViewModel, base: OrbitApp?, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+fun OrbitAddSheet(vm: MainViewModel, base: OrbitApp?, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val cs = MaterialTheme.colorScheme; val s = LocalS.current; val close = LocalSheetClose.current; val clip = LocalClipboardManager.current; val scope = rememberCoroutineScope()
     val editing = base != null && LocalD.current.orbit.any { it.id == base.id }
     val globalPre = s.orbitIncludePre
@@ -867,7 +867,7 @@ private fun ShotsEditor(shots: List<String>, onChange: (List<String>) -> Unit) {
 // region actions
 /** Long-press on an Orbit app: everything you can do with it, and sharing it with the Knova library. */
 @Composable
-private fun OrbitAppSheet(vm: MainViewModel, o: OrbitApp, item: AppItem?, startSharing: Boolean, onEdit: () -> Unit, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+private fun OrbitAppSheet(vm: MainViewModel, o: OrbitApp, item: AppItem?, startSharing: Boolean, onEdit: () -> Unit, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val cs = MaterialTheme.colorScheme; val close = LocalSheetClose.current
     var sharing by remember { mutableStateOf(startSharing) }; var removing by remember { mutableStateOf(false) }
     var linking by remember { mutableStateOf(false) }
@@ -1068,7 +1068,7 @@ private fun OrbitShare(vm: MainViewModel, o: OrbitApp, onBack: () -> Unit) {
 /** Bring apps in from Obtainium (its export file, a JSON list, obtainium:// links or plain links), or take the whole Orbit out
  *  as an Obtainium export. [preset] arrives from an outside link and is shown ready to add. */
 @Composable
-private fun OrbitImportSheet(vm: MainViewModel, preset: List<OrbitApp>, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+private fun OrbitImportSheet(vm: MainViewModel, preset: List<OrbitApp>, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val cs = MaterialTheme.colorScheme; val close = LocalSheetClose.current; val scope = rememberCoroutineScope(); val ctx = LocalContext.current
     val orbit = LocalD.current.orbit
     var text by remember { mutableStateOf("") }; var parsed by remember { mutableStateOf(preset) }; var off by remember { mutableStateOf(emptySet<String>()) }
@@ -1111,7 +1111,7 @@ private fun OrbitImportSheet(vm: MainViewModel, preset: List<OrbitApp>, onDismis
 
 /** The Obtainium apps directory, inside Knova: hundreds of ready configs, searchable, one tap to add. */
 @Composable
-private fun OrbitDiscoverSheet(vm: MainViewModel, onPick: (OrbitApp) -> Unit, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+private fun OrbitDiscoverSheet(vm: MainViewModel, onPick: (OrbitApp) -> Unit, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val cs = MaterialTheme.colorScheme; val orbit = LocalD.current.orbit
     var q by remember { mutableStateOf("") }; var page by remember { mutableIntStateOf(1) }
     var debounced by remember { mutableStateOf("") }

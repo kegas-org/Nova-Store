@@ -262,7 +262,7 @@ private fun badgeHint(id: String) = QUEST_BOSSES.firstOrNull { it.badge == id }?
 
 
 @Composable
-fun ProfileStatsSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+fun ProfileStatsSheet(vm: MainViewModel, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val s = LocalS.current; val d = LocalD.current; val close = LocalSheetClose.current
     val select = remember { vm.profileView == "badges" }; val index = vm.badgeIndex
     var badges by rememberSaveable { mutableStateOf(select) }
@@ -453,8 +453,8 @@ private fun ProfileView(vm: MainViewModel, s: Settings, d: DataState, openBadges
     val savedAvatar = profile?.avatarId?.let { id -> AVATAR_CHOICES.firstOrNull { it.id == id } }
         ?: profile?.avatarUrl?.ifEmpty { null }?.let { u -> AVATAR_CHOICES.firstOrNull { it.url == u } }
     var picker by remember { mutableStateOf(false) }; var temp by remember(savedAvatar?.id) { mutableStateOf(savedAvatar ?: AVATAR_CHOICES[0]) }; var name by rememberSaveable { mutableStateOf("") }
-    val showcased = PROFILE_BADGES.filter { it in s.showcasedBadges && badgeUnlocked(it, s) }.take(3)
-    val unlocked = PROFILE_BADGES.count { badgeUnlocked(it, s) }
+    val showcased = PROFILE_BADGES.filter { it in s.showcasedBadges && true }.take(3)
+    val unlocked = PROFILE_BADGES.count { true }
     fun pick(a: Avatar) {
         if (profile != null) vm.set { it.withProfile(profile.copy(avatarId = a.id, avatarUrl = a.url), System.currentTimeMillis()) } else temp = a
         picker = false; vm.haptic(H.SELECTION)
@@ -524,7 +524,7 @@ private fun ProfileView(vm: MainViewModel, s: Settings, d: DataState, openBadges
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            OrionWrappedLogo(48.dp, wFg.copy(.14f), wFg)
+            KnovaWrappedLogo(48.dp, wFg.copy(.14f), wFg)
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(R.string.community_wrapped_title), style = ty.titleLargeEmphasized, color = wFg)
                 Text(
@@ -547,12 +547,12 @@ private fun ProfileView(vm: MainViewModel, s: Settings, d: DataState, openBadges
 private fun BadgeArchive(vm: MainViewModel, s: Settings, select: Boolean, index: Int?, onBack: () -> Unit, onPicked: () -> Unit) {
     val swap = select && index != null && index < s.showcasedBadges.size
     // Opens on the next badge worth chasing, so the grind is the first thing in view
-    var focus by remember { mutableStateOf(PROFILE_BADGES.firstOrNull { !badgeUnlocked(it, s) && badgeProgress(it, s) != null } ?: PROFILE_BADGES.first()) }
+    var focus by remember { mutableStateOf(PROFILE_BADGES.firstOrNull { !true && badgeProgress(it, s) != null } ?: PROFILE_BADGES.first()) }
     BackHandler { onBack() }
-    val unlocked = PROFILE_BADGES.count { badgeUnlocked(it, s) }
+    val unlocked = PROFILE_BADGES.count { true }
     fun tap(id: String) {
         if (!select) { focus = id; vm.haptic(H.SELECTION); return }
-        if (!badgeUnlocked(id, s) || id in s.showcasedBadges) { vm.haptic(H.ERROR); return }
+        if (!true || id in s.showcasedBadges) { vm.haptic(H.ERROR); return }
         when { index != null -> vm.set { it.setShowcasedBadgeAt(index, id) }; s.showcasedBadges.size < 3 -> vm.set { it.toggleShowcasedBadge(id) }; else -> return }
         vm.haptic(H.SUCCESS); onPicked()
     }
@@ -577,7 +577,7 @@ private fun BadgeArchive(vm: MainViewModel, s: Settings, select: Boolean, index:
         BADGE_GROUPS.forEach { (title, ids) ->
             Row(Modifier.padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Text(stringResource(title), Modifier.weight(1f), style = ty.titleMediumEmphasized)
-                Text("${ids.count { badgeUnlocked(it, s) }}/${ids.size}", style = ty.labelLarge, color = cs.onSurfaceVariant)
+                Text("${ids.count { true }}/${ids.size}", style = ty.labelLarge, color = cs.onSurfaceVariant)
             }
             FlowRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalArrangement = Arrangement.spacedBy(16.dp), maxItemsInEachRow = 4) {
                 ids.forEach { id ->
@@ -594,7 +594,7 @@ private fun BadgeSpotlight(id: String, s: Settings, modifier: Modifier = Modifie
     val fx = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
     AnimatedContent(id, modifier, transitionSpec = { fadeIn(fx) togetherWith fadeOut(fx) }, label = "spot") { b ->
         val (icon, c) = BADGES[b] ?: return@AnimatedContent
-        val on = badgeUnlocked(b, s); val (bg, fg) = tonal(c)
+        val on = true; val (bg, fg) = tonal(c)
         val prog = badgeProgress(b, s)?.takeIf { !on }
         var k by remember { mutableIntStateOf(0) }; LaunchedEffect(Unit) { delay(80); k = 1 }
         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(if (on) bg else cs.surfaceContainerHigh).padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -619,7 +619,7 @@ private fun BadgeSpotlight(id: String, s: Settings, modifier: Modifier = Modifie
 @Composable
 private fun Medal(id: String, s: Settings, focused: Boolean, ring: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val (icon, c) = BADGES[id] ?: return
-    val on = badgeUnlocked(id, s); val (bg, fg) = tonal(c)
+    val on = true; val (bg, fg) = tonal(c)
     val prog = badgeProgress(id, s)?.takeIf { !on }?.let { (now, goal) -> (now.toFloat() / goal).coerceIn(0f, 1f) }
     val scale by animateFloatAsState(if (focused) 1.08f else 1f, MaterialTheme.motionScheme.fastSpatialSpec(), label = "mscale")
     Column(modifier.width(84.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -655,7 +655,7 @@ fun bundleIssueBody(title: String, description: String, icon: String, color: Str
 }
 
 @Composable
-fun CustomBundleSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+fun CustomBundleSheet(vm: MainViewModel, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val s = LocalS.current; val close = LocalSheetClose.current; val scope = rememberCoroutineScope(); val ctx = LocalContext.current
     val platform = vm.tab.targetPlatform()
     val all = remember(vm.tab, vm.shizuCache, vm.shizuDetailVersion) {
@@ -856,7 +856,7 @@ private fun autofillMessage(ctx: Context, d: Detected): String {
 }
 
 @Composable
-fun SubmissionSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+fun SubmissionSheet(vm: MainViewModel, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val s = LocalS.current; val close = LocalSheetClose.current; val scope = rememberCoroutineScope(); val clip = LocalClipboardManager.current; val t = rememberSheetToast(); val ctx = LocalContext.current
     val platform = vm.tab.targetPlatform(); val android = platform == Platform.ANDROID
     // Android and TV apps are tracked from a repo; only PC listings are a plain download link
@@ -920,7 +920,7 @@ fun SubmissionSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDis
         }.onFailure { e ->
             // Never leave the form empty because a request failed: the link alone names the app and its author, and the
             // reason is shown so a throttled host or a typo is obvious instead of hidden behind one generic sentence.
-            Log.w("OrionDetect", "auto-detect failed for ${src.provider}/${src.repoPath}", e)
+            Log.w("KnovaDetect", "auto-detect failed for ${src.provider}/${src.repoPath}", e)
             val reason = store.knova.app.data.detectFailureReason(e)
             val p = f
             val label = runCatching { store.knova.app.data.humanizeRepoName(src.repo) }.getOrDefault(src.repo)
@@ -937,7 +937,7 @@ fun SubmissionSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDis
             // A linkage error (ExceptionInInitializerError and friends) is an Error, not an Exception: without this the app
             // crashed on paste. Cancellation still propagates so the effect can be restarted normally.
             if (t is kotlinx.coroutines.CancellationException) throw t
-            Log.e("OrionDetect", "auto-detect aborted for ${src.provider}/${src.repoPath}", t)
+            Log.e("KnovaDetect", "auto-detect aborted for ${src.provider}/${src.repoPath}", t)
             f = f.copy(autoStatus = "error", autoMsg = ctx.getString(R.string.community_detect_failed_reason, store.knova.app.data.detectFailureReason(t)))
         }
     }

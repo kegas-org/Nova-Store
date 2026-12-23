@@ -12,7 +12,7 @@ import android.os.storage.StorageManager
 import android.provider.Settings
 import android.view.accessibility.AccessibilityEvent
 import android.view.accessibility.AccessibilityNodeInfo
-import store.knova.app.OrionActivity
+import store.knova.app.KnovaActivity
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -290,7 +290,7 @@ object CacheCleaner {
                         phase = Phase.DONE,
                     )
                     overlay?.hide()
-                    bringOrionToFront(app, svc)
+                    bringKnovaToFront(app, svc)
                 }
             }
         }
@@ -309,14 +309,14 @@ object CacheCleaner {
         job?.cancel()
         job = null
         if (wasRunning) {
-            appCtx?.let { bringOrionToFront(it, service) }
+            appCtx?.let { bringKnovaToFront(it, service) }
         }
     }
 
-    private fun bringOrionToFront(app: Context, svc: CacheCleanerService?) {
+    private fun bringKnovaToFront(app: Context, svc: CacheCleanerService?) {
         val launched = runCatching {
             app.startActivity(
-                Intent(app, OrionActivity::class.java).addFlags(
+                Intent(app, KnovaActivity::class.java).addFlags(
                     Intent.FLAG_ACTIVITY_NEW_TASK or
                         Intent.FLAG_ACTIVITY_SINGLE_TOP or
                         Intent.FLAG_ACTIVITY_REORDER_TO_FRONT,

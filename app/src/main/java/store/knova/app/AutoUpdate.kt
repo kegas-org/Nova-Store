@@ -43,7 +43,7 @@ import java.util.concurrent.ConcurrentHashMap
 object AutoUpdate {
     private const val JOB_ID = 7340
     private const val CHANNEL = "orion_updates"
-    /** Set by OrionActivity: while the store is on screen it handles updates itself, so the job steps aside. */
+    /** Set by KnovaActivity: while the store is on screen it handles updates itself, so the job steps aside. */
     @Volatile var uiVisible = false
 
     @Suppress("DEPRECATION")
@@ -303,7 +303,7 @@ object AutoUpdate {
     /** Opens the app's page with the file ready, the same extras the store's own "ready" notification uses. */
     private fun notifyReady(ctx: Context, app: AppItem, file: String, error: String? = null) = runCatching {
         channel(ctx)
-        val i = Intent(ctx, OrionActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("appId", app.id).putExtra("fileName", file)
+        val i = Intent(ctx, KnovaActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("appId", app.id).putExtra("fileName", file)
         NotificationManagerCompat.from(ctx).notify(app.id.hashCode(), NotificationCompat.Builder(ctx, CHANNEL).setSmallIcon(android.R.drawable.stat_sys_download_done)
             .setContentTitle(if (error == null) ctx.getString(R.string.autoupdate_update_ready, app.name) else ctx.getString(R.string.autoupdate_needs_you, app.name)).setContentText(error ?: ctx.getString(R.string.autoupdate_tap_to_install))
             .setStyle(NotificationCompat.BigTextStyle().bigText(error ?: ctx.getString(R.string.autoupdate_tap_to_install))).setAutoCancel(true)

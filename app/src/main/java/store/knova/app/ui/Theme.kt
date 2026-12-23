@@ -148,7 +148,7 @@ private object InstantMotion : MotionScheme {
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun OrionTheme(s: Settings, content: @Composable () -> Unit) {
+fun KnovaTheme(s: Settings, content: @Composable () -> Unit) {
     val ctx = LocalContext.current
     val follow = s.theme == "system" && !s.isOled
     val theme = when {

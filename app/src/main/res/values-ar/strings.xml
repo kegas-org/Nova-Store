@@ -1954,7 +1954,7 @@
     <string name="gate_byok_required">يلزم مفتاح VirusTotal API قبل الفحص.</string>
     <string name="gate_checking_newest">جارٍ التحقق من Knova Store عن أحدث إصدار.</string>
     <string name="gate_download_interrupted">انقطع التنزيل. أعد المحاولة أو احفظه لاحقًا.</string>
-    <string name="gate_downloading_update">جارٍ تنزيل OrionStore_9.9.9.apk من مصدر التحديث.</string>
+    <string name="gate_downloading_update">جارٍ تنزيل KnovaStore_9.9.9.apk من مصدر التحديث.</string>
     <string name="gate_scanning">جارٍ الفحص</string>
     <string name="gate_scanning_apk">جارٍ فحص APK قبل التثبيت.</string>
     <string name="gate_update_ready">حزمة التحديث جاهزة. اختر الخطوة التالية.</string>

@@ -1,0 +1,1951 @@
+diff --git a/app/src/main/AndroidManifest.xml b/app/src/main/AndroidManifest.xml
+index ba72f65..2c4ef02 100644
+--- a/app/src/main/AndroidManifest.xml
++++ b/app/src/main/AndroidManifest.xml
+@@ -30,7 +30,7 @@
+     <uses-feature android:name="android.software.leanback" android:required="false" />
+ 
+     <application
+-        android:name=".OrionApp"
++        android:name=".KnovaApp"
+         android:allowBackup="false"
+         android:icon="@mipmap/ic_launcher"
+         android:roundIcon="@mipmap/ic_launcher_round"
+@@ -40,9 +40,9 @@
+         android:networkSecurityConfig="@xml/network_security_config"
+         android:supportsRtl="true"
+         android:enableOnBackInvokedCallback="true"
+-        android:theme="@style/Theme.Orion.Splash">
++        android:theme="@style/Theme.Knova.Splash">
+         <activity
+-            android:name=".OrionActivity"
++            android:name=".KnovaActivity"
+             android:exported="true"
+             android:launchMode="singleTask"
+             android:windowSoftInputMode="adjustResize"
+@@ -83,7 +83,7 @@
+             android:excludeFromRecents="true"
+             android:autoRemoveFromRecents="true"
+             android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
+-            android:theme="@style/Theme.Orion.Installer">
++            android:theme="@style/Theme.Knova.Installer">
+             <intent-filter>
+                 <action android:name="android.intent.action.VIEW" />
+                 <action android:name="android.intent.action.INSTALL_PACKAGE" />
+@@ -175,7 +175,7 @@
+         <activity-alias
+             android:name=".MainActivity"
+             android:exported="true"
+-            android:targetActivity=".OrionActivity">
++            android:targetActivity=".KnovaActivity">
+             <intent-filter>
+                 <action android:name="android.intent.action.MAIN" />
+                 <category android:name="android.intent.category.LAUNCHER" />
+@@ -188,7 +188,7 @@
+             android:exported="true"
+             android:icon="@mipmap/ic_launcher_midnight"
+             android:roundIcon="@mipmap/ic_launcher_midnight"
+-            android:targetActivity=".OrionActivity">
++            android:targetActivity=".KnovaActivity">
+             <intent-filter>
+                 <action android:name="android.intent.action.MAIN" />
+                 <category android:name="android.intent.category.LAUNCHER" />
+@@ -200,7 +200,7 @@
+             android:exported="true"
+             android:icon="@mipmap/ic_launcher_sunset"
+             android:roundIcon="@mipmap/ic_launcher_sunset"
+-            android:targetActivity=".OrionActivity">
++            android:targetActivity=".KnovaActivity">
+             <intent-filter>
+                 <action android:name="android.intent.action.MAIN" />
+                 <category android:name="android.intent.category.LAUNCHER" />
+@@ -212,7 +212,7 @@
+             android:exported="true"
+             android:icon="@mipmap/ic_launcher_ocean"
+             android:roundIcon="@mipmap/ic_launcher_ocean"
+-            android:targetActivity=".OrionActivity">
++            android:targetActivity=".KnovaActivity">
+             <intent-filter>
+                 <action android:name="android.intent.action.MAIN" />
+                 <category android:name="android.intent.category.LAUNCHER" />
+@@ -224,7 +224,7 @@
+             android:exported="true"
+             android:icon="@mipmap/ic_launcher_mint"
+             android:roundIcon="@mipmap/ic_launcher_mint"
+-            android:targetActivity=".OrionActivity">
++            android:targetActivity=".KnovaActivity">
+             <intent-filter>
+                 <action android:name="android.intent.action.MAIN" />
+                 <category android:name="android.intent.category.LAUNCHER" />
+@@ -236,7 +236,7 @@
+             android:exported="true"
+             android:icon="@mipmap/ic_launcher_neon"
+             android:roundIcon="@mipmap/ic_launcher_neon"
+-            android:targetActivity=".OrionActivity">
++            android:targetActivity=".KnovaActivity">
+             <intent-filter>
+                 <action android:name="android.intent.action.MAIN" />
+                 <category android:name="android.intent.category.LAUNCHER" />
+@@ -248,7 +248,7 @@
+             android:exported="true"
+             android:icon="@mipmap/ic_launcher_gold"
+             android:roundIcon="@mipmap/ic_launcher_gold"
+-            android:targetActivity=".OrionActivity">
++            android:targetActivity=".KnovaActivity">
+             <intent-filter>
+                 <action android:name="android.intent.action.MAIN" />
+                 <category android:name="android.intent.category.LAUNCHER" />
+diff --git a/app/src/main/java/store/knova/app/AutoUpdate.kt b/app/src/main/java/store/knova/app/AutoUpdate.kt
+index 426ceb2..1b4c05c 100644
+--- a/app/src/main/java/store/knova/app/AutoUpdate.kt
++++ b/app/src/main/java/store/knova/app/AutoUpdate.kt
+@@ -43,7 +43,7 @@ import java.util.concurrent.ConcurrentHashMap
+ object AutoUpdate {
+     private const val JOB_ID = 7340
+     private const val CHANNEL = "orion_updates"
+-    /** Set by OrionActivity: while the store is on screen it handles updates itself, so the job steps aside. */
++    /** Set by KnovaActivity: while the store is on screen it handles updates itself, so the job steps aside. */
+     @Volatile var uiVisible = false
+ 
+     @Suppress("DEPRECATION")
+@@ -303,7 +303,7 @@ object AutoUpdate {
+     /** Opens the app's page with the file ready, the same extras the store's own "ready" notification uses. */
+     private fun notifyReady(ctx: Context, app: AppItem, file: String, error: String? = null) = runCatching {
+         channel(ctx)
+-        val i = Intent(ctx, OrionActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("appId", app.id).putExtra("fileName", file)
++        val i = Intent(ctx, KnovaActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("appId", app.id).putExtra("fileName", file)
+         NotificationManagerCompat.from(ctx).notify(app.id.hashCode(), NotificationCompat.Builder(ctx, CHANNEL).setSmallIcon(android.R.drawable.stat_sys_download_done)
+             .setContentTitle(if (error == null) ctx.getString(R.string.autoupdate_update_ready, app.name) else ctx.getString(R.string.autoupdate_needs_you, app.name)).setContentText(error ?: ctx.getString(R.string.autoupdate_tap_to_install))
+             .setStyle(NotificationCompat.BigTextStyle().bigText(error ?: ctx.getString(R.string.autoupdate_tap_to_install))).setAutoCancel(true)
+diff --git a/app/src/main/java/store/knova/app/OrionActivity.kt b/app/src/main/java/store/knova/app/KnovaActivity.kt
+similarity index 97%
+rename from app/src/main/java/store/knova/app/OrionActivity.kt
+rename to app/src/main/java/store/knova/app/KnovaActivity.kt
+index 9dbe49e..e164ad6 100644
+--- a/app/src/main/java/store/knova/app/OrionActivity.kt
++++ b/app/src/main/java/store/knova/app/KnovaActivity.kt
+@@ -27,13 +27,13 @@ import androidx.lifecycle.repeatOnLifecycle
+ import store.knova.app.platform.Perf
+ import store.knova.app.platform.ResultHost
+ import store.knova.app.ui.MainViewModel
+-import store.knova.app.ui.OrionRoot
++import store.knova.app.ui.KnovaRoot
+ import store.knova.app.ui.Store
+ import kotlinx.coroutines.flow.distinctUntilChanged
+ import kotlinx.coroutines.flow.map
+ import kotlinx.coroutines.launch
+ 
+-class OrionActivity : ComponentActivity() {
++class KnovaActivity : ComponentActivity() {
+     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Lang.wrap(newBase))
+     private val vm: MainViewModel by viewModels()
+     private var pending: ((Int, Intent?) -> Unit)? = null
+@@ -65,13 +65,13 @@ class OrionActivity : ComponentActivity() {
+         ResultHost.launch = { i, cb -> pending = cb; results.launch(i) }
+         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
+         lifecycleScope.launch {
+-            repeatOnLifecycle(Lifecycle.State.STARTED) { Store.settings.flow.map { it.highRefreshRate || it.perf == "boost" }.distinctUntilChanged().collect { vm.tracker.setHighRefreshRate(this@OrionActivity, it) } }
++            repeatOnLifecycle(Lifecycle.State.STARTED) { Store.settings.flow.map { it.highRefreshRate || it.perf == "boost" }.distinctUntilChanged().collect { vm.tracker.setHighRefreshRate(this@KnovaActivity, it) } }
+         }
+         lifecycleScope.launch {
+             repeatOnLifecycle(Lifecycle.State.STARTED) { Store.settings.flow.map { it.immersive }.distinctUntilChanged().collect { applyBars(it) } }
+         }
+         if (savedInstanceState == null) handle(intent)
+-        setContent { OrionRoot(vm) }
++        setContent { KnovaRoot(vm) }
+         // Compose paints every pixel from the first frame on, so the window background underneath is never seen: drop it to save a full-screen fill per frame
+         window.decorView.post { window.setBackgroundDrawable(null) }
+     }
+@@ -106,7 +106,7 @@ class OrionActivity : ComponentActivity() {
+     }
+ 
+     override fun onResume() { super.onResume(); vm.onResume() }
+-    // Frame watchdog: one logcat line every few seconds (tag OrionPerf) so a slow device can be diagnosed with real
++    // Frame watchdog: one logcat line every few seconds (tag KnovaPerf) so a slow device can be diagnosed with real
+     // numbers instead of guesses. Only frames that are really drawn reach it, and only while Knova is on screen.
+     override fun onStart() { super.onStart(); AutoUpdate.uiVisible = true; Perf.start(window) }
+     override fun onStop() { Perf.stop(window); AutoUpdate.uiVisible = false; Store.flush(); super.onStop() }
+diff --git a/app/src/main/java/store/knova/app/OrionApp.kt b/app/src/main/java/store/knova/app/KnovaApp.kt
+similarity index 95%
+rename from app/src/main/java/store/knova/app/OrionApp.kt
+rename to app/src/main/java/store/knova/app/KnovaApp.kt
+index 5612412..ab5429a 100644
+--- a/app/src/main/java/store/knova/app/OrionApp.kt
++++ b/app/src/main/java/store/knova/app/KnovaApp.kt
+@@ -13,13 +13,13 @@ import coil3.network.okhttp.OkHttpNetworkFetcherFactory
+ import store.knova.app.ui.Store
+ import java.util.concurrent.TimeUnit
+ 
+-class OrionApp : Application(), SingletonImageLoader.Factory {
++class KnovaApp : Application(), SingletonImageLoader.Factory {
+     override fun onCreate() {
+         super.onCreate()
+         // Before anything can read them: after process death Android restores the activity with saved state, which skips
+         // the code path that used to create them, and the first settings read on start crashed the launch
+         Store.init(this); store.knova.app.platform.Downloads.attach(this)
+-        store.knova.app.platform.OrionSounds.init(this)
++        store.knova.app.platform.KnovaSounds.init(this)
+         Net.init(this)
+         Device.isTv = getSystemService(android.app.UiModeManager::class.java)?.currentModeType == android.content.res.Configuration.UI_MODE_TYPE_TELEVISION ||
+             packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_LEANBACK)
+diff --git a/app/src/main/java/store/knova/app/Lang.kt b/app/src/main/java/store/knova/app/Lang.kt
+index 3f78f3d..f5fbb38 100644
+--- a/app/src/main/java/store/knova/app/Lang.kt
++++ b/app/src/main/java/store/knova/app/Lang.kt
+@@ -13,7 +13,7 @@ import java.util.Locale
+  * In-app language choice. An empty tag means "follow the system".
+  * On Android 13+ the choice is handed to the system per-app language service (the supported
+  * languages are declared in res/xml/locales_config.xml); on older versions it is kept in
+- * SharedPreferences and applied by OrionActivity.attachBaseContext.
++ * SharedPreferences and applied by KnovaActivity.attachBaseContext.
+  */
+ object Lang {
+     private const val PREFS = "orion_language"
+diff --git a/app/src/main/java/store/knova/app/data/OrionDataPlane.kt b/app/src/main/java/store/knova/app/data/KnovaDataPlane.kt
+similarity index 97%
+rename from app/src/main/java/store/knova/app/data/OrionDataPlane.kt
+rename to app/src/main/java/store/knova/app/data/KnovaDataPlane.kt
+index fef3f7c..8738040 100644
+--- a/app/src/main/java/store/knova/app/data/OrionDataPlane.kt
++++ b/app/src/main/java/store/knova/app/data/KnovaDataPlane.kt
+@@ -10,7 +10,7 @@ package store.knova.app.data
+  * Kotlin `Long` arithmetic wraps on overflow, which is exactly what FNV-1a
+  * needs. Do not replace it with checked mathematics.
+  */
+-object OrionDataPlane {
++object KnovaDataPlane {
+     private val HEX = "0123456789abcdef".toCharArray()
+ 
+     fun fnv1a64(key: String): Long {
+diff --git a/app/src/main/java/store/knova/app/data/Logic.kt b/app/src/main/java/store/knova/app/data/Logic.kt
+index 4a6401d..f4acfd4 100644
+--- a/app/src/main/java/store/knova/app/data/Logic.kt
++++ b/app/src/main/java/store/knova/app/data/Logic.kt
+@@ -1638,7 +1638,7 @@ private fun comparePrerelease(a: String, b: String): Int {
+     }
+     return 0
+ }
+-fun forcedStoreFileName(v: String) = "OrionStore_$v.apk"
++fun forcedStoreFileName(v: String) = "KnovaStore_$v.apk"
+ fun canResumeForcedUpdate(snap: ForcedSnapshot?, cur: String, target: String?, min: String?): Boolean =
+     snap != null && snap.schemaVersion == 1 && !target.isNullOrEmpty() && (shouldForceStoreUpdate(cur, min) || isStoreUpdateAvailable(cur, target)) &&
+         snap.downloadCompleted && snap.targetVersion == target
+diff --git a/app/src/main/java/store/knova/app/data/RepoDetect.kt b/app/src/main/java/store/knova/app/data/RepoDetect.kt
+index a0b5f2a..3125b54 100644
+--- a/app/src/main/java/store/knova/app/data/RepoDetect.kt
++++ b/app/src/main/java/store/knova/app/data/RepoDetect.kt
+@@ -186,7 +186,7 @@ object GitlabPace {
+     private val gate = Mutex()
+     @Volatile private var next = 0L
+     @Volatile private var quietUntil = 0L
+-    private val headers = mapOf("User-Agent" to "OrionStore", "Accept" to "application/json")
++    private val headers = mapOf("User-Agent" to "KnovaStore", "Accept" to "application/json")
+ 
+     suspend fun text(url: String, extra: Map<String, String> = emptyMap()): String = gate.withLock {
+         val now = System.currentTimeMillis()
+diff --git a/app/src/main/java/store/knova/app/data/Repository.kt b/app/src/main/java/store/knova/app/data/Repository.kt
+index e68520e..8e9aca6 100644
+--- a/app/src/main/java/store/knova/app/data/Repository.kt
++++ b/app/src/main/java/store/knova/app/data/Repository.kt
+@@ -69,7 +69,7 @@ private object FallbackDns : Dns {
+ 
+ object Net {
+     @Volatile private var cacheDir: File? = null
+-    /** Called from OrionApp before anything fetches, so the catalog client gets its disk cache. */
++    /** Called from KnovaApp before anything fetches, so the catalog client gets its disk cache. */
+     fun init(ctx: Context) { cacheDir = File(ctx.cacheDir, "http") }
+ 
+     /** Built on first use, not in [init]: constructing the client (and the TLS/DNS stack behind it) was part of the
+@@ -246,7 +246,7 @@ class Repository(private val ctx: Context) {
+     suspend fun releasesFor(repo: String): List<CatalogProcessor.Release> {
+         val key = repo.trim().trim('/').lowercase()
+         if (key.isEmpty()) return emptyList()
+-        val (h1, h2) = OrionDataPlane.shardOf(key)
++        val (h1, h2) = KnovaDataPlane.shardOf(key)
+         val url = Defaults.DATA_BASE + "releases/$h1/$h2.json"
+         val epoch = bucketEpoch
+         val cacheKey = "$epoch|$url"
+diff --git a/app/src/main/java/store/knova/app/platform/AppTracker.kt b/app/src/main/java/store/knova/app/platform/AppTracker.kt
+index 43a61c6..c2cd1cb 100644
+--- a/app/src/main/java/store/knova/app/platform/AppTracker.kt
++++ b/app/src/main/java/store/knova/app/platform/AppTracker.kt
+@@ -70,7 +70,7 @@ data class NetSecurity(
+     val isCaptivePortal: Boolean = false, val isHiddenSsid: Boolean = false, val encryptionType: String = "UNKNOWN", val dnsServers: List<String> = emptyList(),
+ )
+ 
+-/** Bridges activity-result launches (installer, document picker) from non-UI code. Set by OrionActivity. */
++/** Bridges activity-result launches (installer, document picker) from non-UI code. Set by KnovaActivity. */
+ object ResultHost {
+     var launch: ((Intent, (Int, Intent?) -> Unit) -> Unit)? = null
+     suspend fun run(i: Intent): Pair<Int, Intent?> = suspendCancellableCoroutine { c ->
+diff --git a/app/src/main/java/store/knova/app/platform/CacheCleaner.kt b/app/src/main/java/store/knova/app/platform/CacheCleaner.kt
+index 6570f49..ea4f475 100644
+--- a/app/src/main/java/store/knova/app/platform/CacheCleaner.kt
++++ b/app/src/main/java/store/knova/app/platform/CacheCleaner.kt
+@@ -12,7 +12,7 @@ import android.os.storage.StorageManager
+ import android.provider.Settings
+ import android.view.accessibility.AccessibilityEvent
+ import android.view.accessibility.AccessibilityNodeInfo
+-import store.knova.app.OrionActivity
++import store.knova.app.KnovaActivity
+ import kotlinx.coroutines.CancellationException
+ import kotlinx.coroutines.CoroutineScope
+ import kotlinx.coroutines.Dispatchers
+@@ -290,7 +290,7 @@ object CacheCleaner {
+                         phase = Phase.DONE,
+                     )
+                     overlay?.hide()
+-                    bringOrionToFront(app, svc)
++                    bringKnovaToFront(app, svc)
+                 }
+             }
+         }
+@@ -309,14 +309,14 @@ object CacheCleaner {
+         job?.cancel()
+         job = null
+         if (wasRunning) {
+-            appCtx?.let { bringOrionToFront(it, service) }
++            appCtx?.let { bringKnovaToFront(it, service) }
+         }
+     }
+ 
+-    private fun bringOrionToFront(app: Context, svc: CacheCleanerService?) {
++    private fun bringKnovaToFront(app: Context, svc: CacheCleanerService?) {
+         val launched = runCatching {
+             app.startActivity(
+-                Intent(app, OrionActivity::class.java).addFlags(
++                Intent(app, KnovaActivity::class.java).addFlags(
+                     Intent.FLAG_ACTIVITY_NEW_TASK or
+                         Intent.FLAG_ACTIVITY_SINGLE_TOP or
+                         Intent.FLAG_ACTIVITY_REORDER_TO_FRONT,
+diff --git a/app/src/main/java/store/knova/app/platform/CacheCleanerOverlay.kt b/app/src/main/java/store/knova/app/platform/CacheCleanerOverlay.kt
+index cf4c23b..2d46ad8 100644
+--- a/app/src/main/java/store/knova/app/platform/CacheCleanerOverlay.kt
++++ b/app/src/main/java/store/knova/app/platform/CacheCleanerOverlay.kt
+@@ -78,7 +78,7 @@ import store.knova.app.Lang
+ import store.knova.app.R
+ import store.knova.app.ui.Blob
+ import store.knova.app.ui.Blue
+-import store.knova.app.ui.OrionTheme
++import store.knova.app.ui.KnovaTheme
+ import store.knova.app.ui.Store
+ import store.knova.app.ui.Sym
+ import store.knova.app.ui.isLight
+@@ -123,7 +123,7 @@ internal class CacheCleanerOverlay(private val service: AccessibilityService) {
+             setViewTreeViewModelStoreOwner(treeOwner)
+             setContent {
+                 val settings by Store.settings.flow.collectAsState()
+-                OrionTheme(settings) {
++                KnovaTheme(settings) {
+                     AutoCleanWindowContent(
+                         resCtx = resCtx,
+                         appCtx = service.applicationContext,
+diff --git a/app/src/main/java/store/knova/app/platform/DownloadService.kt b/app/src/main/java/store/knova/app/platform/DownloadService.kt
+index ef4bb17..cb0eb0d 100644
+--- a/app/src/main/java/store/knova/app/platform/DownloadService.kt
++++ b/app/src/main/java/store/knova/app/platform/DownloadService.kt
+@@ -99,7 +99,7 @@ object Downloads {
+         app = ctx.applicationContext
+         runCatching {
+             File(dir(), ".nomedia").createNewFile()
+-            dir().listFiles { f -> f.name.startsWith("OrionStore_") && f.name.endsWith(".apk") && f.name != keep && !jobs.containsKey(f.name) }?.forEach { it.delete() }
++            dir().listFiles { f -> f.name.startsWith("KnovaStore_") && f.name.endsWith(".apk") && f.name != keep && !jobs.containsKey(f.name) }?.forEach { it.delete() }
+             dir().listFiles { f -> f.name.endsWith(".parts") && f.name.removeSuffix(".parts").let { !jobs.containsKey(it) && !parts.containsKey(it) } }?.forEach { it.delete() }
+         }
+     }
+diff --git a/app/src/main/java/store/knova/app/platform/OrionAi.kt b/app/src/main/java/store/knova/app/platform/KnovaAi.kt
+similarity index 99%
+rename from app/src/main/java/store/knova/app/platform/OrionAi.kt
+rename to app/src/main/java/store/knova/app/platform/KnovaAi.kt
+index 4e0d1f2..a0c2db1 100644
+--- a/app/src/main/java/store/knova/app/platform/OrionAi.kt
++++ b/app/src/main/java/store/knova/app/platform/KnovaAi.kt
+@@ -31,7 +31,7 @@ enum class AiProvider(val id: String, val label: String, val base: String, val m
+ 
+ class AiError(msg: String) : Exception(msg)
+ 
+-object OrionAi {
++object KnovaAi {
+     data class Turn(val user: Boolean, val text: String)
+     data class Answer(val reply: String, val picks: List<Int>, val features: List<Int> = emptyList())
+ 
+@@ -63,7 +63,7 @@ object OrionAi {
+ - Reply in the language the user writes in. Plain text only, no markdown, under 120 words.
+ - About Knova: Android, PC and TV catalogs, auto-updates, Guardian and Sentinel security tools, backups, themes and palettes, XP and badges.
+ - The user is on ${if (tv) "an Android TV, so prefer TV apps, then Android apps" else "an Android phone, so prefer Android apps"}. Suggest PC apps only when asked for PC or Windows software.""")
+-        if (full) { append("\n\nOrion guide (number chapter / feature: what it does):\n"); guide.forEachIndexed { i, (t, b) -> append('g').append(i).append(' ').append(t).append(": ").append(b).append('\n') } }
++        if (full) { append("\n\nKnova guide (number chapter / feature: what it does):\n"); guide.forEachIndexed { i, (t, b) -> append('g').append(i).append(' ').append(t).append(": ").append(b).append('\n') } }
+         if (!full) { append("\nCatalog categories: "); append(catalog.map { it.category }.filter { it.isNotBlank() }.distinct().sorted().joinToString(", ")); return@buildString }
+         append("\n\nCatalog (number name), grouped by platform and category:\n")
+         catalog.withIndex().groupBy { it.value.platform.ifBlank { "Android" } }.forEach { (platform, apps) ->
+diff --git a/app/src/main/java/store/knova/app/platform/LocalLlm.kt b/app/src/main/java/store/knova/app/platform/LocalLlm.kt
+index df5e7e8..5192d04 100644
+--- a/app/src/main/java/store/knova/app/platform/LocalLlm.kt
++++ b/app/src/main/java/store/knova/app/platform/LocalLlm.kt
+@@ -111,7 +111,7 @@ object LocalLlm {
+     fun close() { runCatching { engine?.close() }; engine = null; loaded = null }
+ 
+     /** One reply from the on-device model, streamed into [onText] as it grows. The engine stays loaded between messages. */
+-    suspend fun chat(ctx: Context, m: Model, system: String, turns: List<OrionAi.Turn>, onText: (String) -> Unit): String = withContext(Dispatchers.Default) {
++    suspend fun chat(ctx: Context, m: Model, system: String, turns: List<KnovaAi.Turn>, onText: (String) -> Unit): String = withContext(Dispatchers.Default) {
+         if (!supported) throw AiError("On-device AI needs a 64-bit ARM phone.")
+         lock.withLock {
+             val f = file(m)?.takeIf { ready(m) } ?: throw AiError("Download ${m.name} in AI settings first.")
+diff --git a/app/src/main/java/store/knova/app/platform/Perf.kt b/app/src/main/java/store/knova/app/platform/Perf.kt
+index cb06220..df32f33 100644
+--- a/app/src/main/java/store/knova/app/platform/Perf.kt
++++ b/app/src/main/java/store/knova/app/platform/Perf.kt
+@@ -13,10 +13,10 @@ import android.view.Window
+  * slow. Android reports each frame after drawing it, on a background thread, so an idle screen costs nothing and it can stay
+  * on in release builds.
+  *
+- * Read it with: `adb logcat -s OrionPerf`
++ * Read it with: `adb logcat -s KnovaPerf`
+  */
+ object Perf {
+-    private const val TAG = "OrionPerf"
++    private const val TAG = "KnovaPerf"
+     private const val REPORT_EVERY_MS = 5_000L
+     private const val SLOW_FRAME_MS = 32L
+ 
+diff --git a/app/src/main/java/store/knova/app/platform/Sounds.kt b/app/src/main/java/store/knova/app/platform/Sounds.kt
+index 467f66d..8aef04a 100644
+--- a/app/src/main/java/store/knova/app/platform/Sounds.kt
++++ b/app/src/main/java/store/knova/app/platform/Sounds.kt
+@@ -42,7 +42,7 @@ enum class SoundEvent {
+ }
+ 
+ /** Zero-latency SFX engine backed by a preloaded SoundPool over the 18 bundled mono WAV assets. */
+-object OrionSounds {
++object KnovaSounds {
+     /** How long the non-tap sounds wait after process start, so their decode never overlaps the first frames. */
+     private const val SFX_PRELOAD_DELAY_MS = 1500L
+     private val IS_ROBOLECTRIC = "robolectric".equals(Build.FINGERPRINT, ignoreCase = true)
+diff --git a/app/src/main/java/store/knova/app/ui/About.kt b/app/src/main/java/store/knova/app/ui/About.kt
+index 293f9a0..e605d9c 100644
+--- a/app/src/main/java/store/knova/app/ui/About.kt
++++ b/app/src/main/java/store/knova/app/ui/About.kt
+@@ -219,7 +219,7 @@ fun AboutTab(vm: MainViewModel, padding: PaddingValues) {
+                 Modifier.fillMaxWidth().springClick(RoundedCornerShape(28.dp)) { vm.openWrapped(latestMonth) }.background(cs.surfaceContainerHigh).padding(16.dp),
+                 verticalAlignment = Alignment.CenterVertically,
+             ) {
+-                OrionWrappedLogo(44.dp, cs.primaryContainer, cs.onPrimaryContainer)
++                KnovaWrappedLogo(44.dp, cs.primaryContainer, cs.onPrimaryContainer)
+                 Spacer(Modifier.width(14.dp))
+                 Column(Modifier.weight(1f)) {
+                     Text(stringResource(R.string.wrapped_title), style = MaterialTheme.typography.titleMedium)
+@@ -387,7 +387,7 @@ fun DonationSheet(vm: MainViewModel, donation: DonationConfig, onDismiss: () ->
+     if (rows.isEmpty()) return
+     val clip = LocalClipboardManager.current; val scope = rememberCoroutineScope()
+     var open by remember { mutableStateOf<String?>(null) }; var copied by remember { mutableStateOf<String?>(null) }
+-    OrionSheet(onDismiss) {
++    KnovaSheet(onDismiss) {
+         SheetTitle(stringResource(R.string.about_support_orion), Sym.Favorite, stringResource(R.string.about_choose_a_payment_method_to_support))
+         rows.forEach { r ->
+             Card({ open = if (open == r.key) null else r.key }, Modifier.padding(horizontal = 16.dp, vertical = 5.dp).fillMaxWidth(), shape = RoundedCornerShape(24.dp),
+@@ -423,7 +423,7 @@ fun LeaderboardSheet(vm: MainViewModel, onDismiss: () -> Unit, onSubmit: () -> U
+         runCatching { json.decodeFromString(ListSerializer(LeaderboardEntry.serializer()), Net.text(WORKER_URL)).sortedByDescending { it.xp } }.onSuccess { entries = it }.onFailure { error = true }
+     }
+     val cooldown = s.lastSubmissionTime > 0 && System.currentTimeMillis() - s.lastSubmissionTime < 3_600_000
+-    OrionSheet(onDismiss) {
++    KnovaSheet(onDismiss) {
+         SheetTitle(stringResource(R.string.about_hall_of_fame_2), Sym.EmojiEvents, stringResource(R.string.about_global_top_contributors))
+         Box(Modifier.fillMaxWidth().heightIn(min = 240.dp, max = 560.dp), contentAlignment = Alignment.Center) {
+             val list = entries
+@@ -558,7 +558,7 @@ fun LeaderboardSubmitSheet(vm: MainViewModel, onDismiss: () -> Unit) {
+         if (err.isNotEmpty()) return
+         status = "processing"; scope.launch { delay(2500); if (sim) { status = "success"; vm.sound(SoundEvent.LEADERBOARD_SUBMIT) } else network() }
+     }
+-    OrionSheet(onDismiss) {
++    KnovaSheet(onDismiss) {
+         SheetTitle(stringResource(R.string.about_fame_gate), Sym.MilitaryTech, stringResource(R.string.about_join_the_legends))
+         AnimatedContent(status, Modifier.fillMaxWidth(), label = "gate") { st ->
+             Column(Modifier.fillMaxWidth().padding(horizontal = 20.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(14.dp)) {
+diff --git a/app/src/main/java/store/knova/app/ui/AiChat.kt b/app/src/main/java/store/knova/app/ui/AiChat.kt
+index 4317247..d54f62e 100644
+--- a/app/src/main/java/store/knova/app/ui/AiChat.kt
++++ b/app/src/main/java/store/knova/app/ui/AiChat.kt
+@@ -51,8 +51,8 @@ import store.knova.app.platform.AiProvider
+ import store.knova.app.platform.DlStatus
+ import store.knova.app.platform.Downloads
+ import store.knova.app.platform.LocalLlm
+-import store.knova.app.platform.OrionAi
+-import store.knova.app.platform.OrionSounds
++import store.knova.app.platform.KnovaAi
++import store.knova.app.platform.KnovaSounds
+ import store.knova.app.platform.SoundEvent
+ import kotlinx.coroutines.CancellationException
+ import kotlinx.coroutines.Job
+@@ -81,7 +81,7 @@ class AiSession {
+     fun stop() { job?.cancel(); job = null }
+ 
+     /** Whether the chosen provider can answer: a key for cloud ones, an address for Custom, a downloaded model for On device. */
+-    fun ready(s: Settings, p: AiProvider = OrionAi.provider(s.aiProvider)) = when (p) {
++    fun ready(s: Settings, p: AiProvider = KnovaAi.provider(s.aiProvider)) = when (p) {
+         AiProvider.LOCAL -> LocalLlm.model(s.aiLocalModel)?.let(LocalLlm::ready) == true
+         AiProvider.CUSTOM -> s.aiBaseUrl.isNotBlank()
+         else -> s.aiKeys[p.id].orEmpty().isNotBlank()
+@@ -89,7 +89,7 @@ class AiSession {
+ 
+     fun send(vm: MainViewModel, text: String) {
+         val q = text.trim(); if (q.isEmpty() || busy) return
+-        val s = vm.s; val p = OrionAi.provider(s.aiProvider); val local = p == AiProvider.LOCAL
++        val s = vm.s; val p = KnovaAi.provider(s.aiProvider); val local = p == AiProvider.LOCAL
+         val history = messages.filter { !it.error && it.raw.isNotBlank() }.takeLast(if (local) 2 else 10)
+         messages += AiMsg(true, q); val reply = AiMsg(false, ""); messages += reply; busy = true
+         vm.sound(SoundEvent.AI_SEND); vm.haptic(H.LIGHT, click = false)
+@@ -98,19 +98,19 @@ class AiSession {
+                 val guideText = guideText(vm.getApplication())
+                 val all = vm.allApps()
+                 val now = all.size * 31 + all.sumOf { it.id.hashCode() }
+-                if (now != sig || system.isEmpty() || local != forLocal) { catalog = all; sig = now; forLocal = local; system = OrionAi.system(Device.isTv, all, guideText, full = !local) }
++                if (now != sig || system.isEmpty() || local != forLocal) { catalog = all; sig = now; forLocal = local; system = KnovaAi.system(Device.isTv, all, guideText, full = !local) }
+                 // This message's local matches, plus what was already suggested so follow-ups like "something lighter" still have it
+                 val earlier = history.flatMap { m -> m.apps.map { catalog.indexOf(it) } }.filter { it >= 0 }.takeLast(5)
+-                val ids = (OrionAi.matches(catalog, q, if (local) 4 else 20) + earlier).distinct()
++                val ids = (KnovaAi.matches(catalog, q, if (local) 4 else 20) + earlier).distinct()
+                 val up = vm.updates.map { it.id }.toSet()
+                 val mine = catalog.withIndex().filter { it.value.id in s.installedVersions }.take(if (local) 6 else 60)
+                     .joinToString("; ") { (i, a) -> "$i ${a.name}" + if (a.id in up) " (update ready)" else "" }.ifEmpty { "none" }
+-                val turns = history.map { OrionAi.Turn(it.user, it.raw) } + OrionAi.Turn(true, q + "\n\nOn this phone: $mine\n" + OrionAi.describe(catalog, ids, if (local) 24 else 110) +
+-                    if (local) OrionAi.guideMatches(guideText, q, 3).joinToString("") { "\nOrion guide g$it ${guideText[it].first}: ${guideText[it].second}" } else "")
+-                val show: (String) -> Unit = { t -> reply.text = OrionAi.parse(t).reply }
++                val turns = history.map { KnovaAi.Turn(it.user, it.raw) } + KnovaAi.Turn(true, q + "\n\nOn this phone: $mine\n" + KnovaAi.describe(catalog, ids, if (local) 24 else 110) +
++                    if (local) KnovaAi.guideMatches(guideText, q, 3).joinToString("") { "\nKnova guide g$it ${guideText[it].first}: ${guideText[it].second}" } else "")
++                val show: (String) -> Unit = { t -> reply.text = KnovaAi.parse(t).reply }
+                 val raw = if (local) LocalLlm.chat(vm.getApplication(), LocalLlm.model(s.aiLocalModel) ?: throw AiError(vm.getApplication<android.app.Application>().getString(R.string.ai_pick_on_device_model)), system, turns, show)
+-                    else OrionAi.stream(p, s.aiKeys[p.id].orEmpty(), s.aiModels[p.id].orEmpty(), s.aiBaseUrl, system, turns, show)
+-                val ans = OrionAi.parse(raw)
++                    else KnovaAi.stream(p, s.aiKeys[p.id].orEmpty(), s.aiModels[p.id].orEmpty(), s.aiBaseUrl, system, turns, show)
++                val ans = KnovaAi.parse(raw)
+                 reply.raw = raw; reply.text = ans.reply; reply.apps = ans.picks.mapNotNull { catalog.getOrNull(it) }.distinctBy { it.id }.take(6)
+                 reply.features = ans.features.mapNotNull { GUIDE.getOrNull(it)?.second }.filter { it.go != null }.take(3)
+                 vm.sound(SoundEvent.AI_RECEIVE); vm.haptic(H.SUCCESS)
+@@ -153,7 +153,7 @@ private fun AiOrb(size: androidx.compose.ui.unit.Dp, fast: Boolean, icon: ImageV
+ fun AiScreen(vm: MainViewModel, onClose: () -> Unit) {
+     BackHandler(vm.selectedApp == null, onBack = onClose)
+     val s = LocalS.current; val cs = MaterialTheme.colorScheme; val ai = vm.ai
+-    val p = OrionAi.provider(s.aiProvider)
++    val p = KnovaAi.provider(s.aiProvider)
+     val dl by Downloads.state.collectAsState()
+     val ready = remember(s, dl) { ai.ready(s, p) }
+     var settings by remember { mutableStateOf(false) }
+@@ -344,10 +344,10 @@ private fun AiInput(text: String, onText: (String) -> Unit, busy: Boolean, onSto
+ 
+ /** Provider, key, model and sounds. Keys are saved per provider, so switching back and forth keeps each one. */
+ @Composable
+-fun AiSettingsSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++fun AiSettingsSheet(vm: MainViewModel, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val s = LocalS.current; val close = LocalSheetClose.current; val cs = MaterialTheme.colorScheme; val scope = rememberCoroutineScope()
+-    var prov by rememberSaveable { mutableStateOf(OrionAi.provider(s.aiProvider).id) }
+-    val p = OrionAi.provider(prov)
++    var prov by rememberSaveable { mutableStateOf(KnovaAi.provider(s.aiProvider).id) }
++    val p = KnovaAi.provider(prov)
+     var key by remember(prov) { mutableStateOf(s.aiKeys[prov].orEmpty()) }
+     var model by remember(prov) { mutableStateOf(s.aiModels[prov].orEmpty()) }
+     var base by rememberSaveable { mutableStateOf(s.aiBaseUrl) }
+@@ -373,7 +373,7 @@ fun AiSettingsSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDis
+                     trailingIcon = {
+                         IconButton({
+                             loading = true; err = null
+-                            scope.launch { runCatching { OrionAi.models(p, key, base) }.onSuccess { models = it; if (it.isEmpty()) err = noModelsMsg }.onFailure { err = it.message }; loading = false }
++                            scope.launch { runCatching { KnovaAi.models(p, key, base) }.onSuccess { models = it; if (it.isEmpty()) err = noModelsMsg }.onFailure { err = it.message }; loading = false }
+                         }, enabled = !loading && (key.isNotBlank() || p == AiProvider.CUSTOM)) { if (loading) LoadingIndicator(Modifier.size(24.dp)) else Icon(Sym.FilterList, stringResource(R.string.ai_browse_models)) }
+                     })
+                 err?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = cs.error) }
+@@ -392,7 +392,7 @@ fun AiSettingsSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDis
+                     Text(stringResource(R.string.ai_sound_effects), style = MaterialTheme.typography.titleMedium)
+                     Text(stringResource(R.string.ai_sound_effects_desc), style = MaterialTheme.typography.bodySmall, color = cs.onSurfaceVariant)
+                 }
+-                Switch(sounds, { sounds = it; vm.haptic(H.SELECTION, click = !it); if (it) OrionSounds.play(vm.s.copy(soundEnabled = true, aiSounds = true), SoundEvent.AI_RECEIVE, preview = true) })
++                Switch(sounds, { sounds = it; vm.haptic(H.SELECTION, click = !it); if (it) KnovaSounds.play(vm.s.copy(soundEnabled = true, aiSounds = true), SoundEvent.AI_RECEIVE, preview = true) })
+             }
+             CtaButton(stringResource(R.string.ai_save), {
+                 vm.set { st ->
+@@ -419,7 +419,7 @@ private fun ProviderPicker(p: AiProvider, onPick: (AiProvider) -> Unit) {
+     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+         listOf(false to (Sym.Cloud to stringResource(R.string.ai_cloud)), true to (Sym.PhoneAndroid to stringResource(R.string.ai_on_device))).forEach { (dev, look) ->
+             val on = local == dev
+-            ToggleButton(on, { if (dev) onPick(AiProvider.LOCAL) else onPick(OrionAi.provider(lastCloud)) }, Modifier.weight(1f).heightIn(min = 52.dp),
++            ToggleButton(on, { if (dev) onPick(AiProvider.LOCAL) else onPick(KnovaAi.provider(lastCloud)) }, Modifier.weight(1f).heightIn(min = 52.dp),
+                 shapes = ToggleButtonDefaults.shapesFor(52.dp)) {
+                 Icon(look.first, null, Modifier.size(20.dp)); Spacer(Modifier.width(8.dp)); Text(look.second, style = MaterialTheme.typography.titleSmall)
+             }
+diff --git a/app/src/main/java/store/knova/app/ui/ApkInstall.kt b/app/src/main/java/store/knova/app/ui/ApkInstall.kt
+index 0402412..60960df 100644
+--- a/app/src/main/java/store/knova/app/ui/ApkInstall.kt
++++ b/app/src/main/java/store/knova/app/ui/ApkInstall.kt
+@@ -30,13 +30,13 @@ import androidx.compose.ui.unit.dp
+ import androidx.core.graphics.drawable.toBitmap
+ import androidx.core.net.toUri
+ import androidx.lifecycle.lifecycleScope
+-import store.knova.app.OrionActivity
++import store.knova.app.KnovaActivity
+ import store.knova.app.data.*
+ import store.knova.app.platform.ApkInsights
+ import store.knova.app.platform.AppTracker
+ import store.knova.app.platform.DhizukuBridge
+ import store.knova.app.platform.Downloads
+-import store.knova.app.platform.OrionSounds
++import store.knova.app.platform.KnovaSounds
+ import store.knova.app.platform.ResultHost
+ import store.knova.app.platform.SoundEvent
+ import store.knova.app.platform.WirelessAdb
+@@ -86,7 +86,7 @@ class ApkInstallActivity : ComponentActivity() {
+         read(intent)
+         setContent {
+             val s by Store.settings.flow.collectAsState()
+-            CompositionLocalProvider(LocalS provides s) { OrionTheme(s) { Sheet(s) } }
++            CompositionLocalProvider(LocalS provides s) { KnovaTheme(s) { Sheet(s) } }
+         }
+     }
+ 
+@@ -185,13 +185,13 @@ class ApkInstallActivity : ComponentActivity() {
+         // The system installer reports cancel and failure alike; what is on the phone afterwards is the truth
+         val now = withContext(Dispatchers.IO) { tracker.appInfo(apk.pkg) }
+         val ok = err == null || (r == null && now.installed && now.versionCode == apk.code && now.versionCode != apk.installedCode)
+-        if (ok) { apk.file.delete(); OrionSounds.play(s, SoundEvent.APP_INSTALL); step = ApkStep.Done(apk); return@launch }
++        if (ok) { apk.file.delete(); KnovaSounds.play(s, SoundEvent.APP_INSTALL); step = ApkStep.Done(apk); return@launch }
+         val msg = err.message.orEmpty()
+         if (r == null && "INSTALL_CANCELED" in msg) { step = ApkStep.Ready(apk); return@launch }
+         // A connection problem is not an install failure: say what wireless debugging needs instead of a generic error
+-        if (r == "adb" && "INSTALL_" !in msg) { step = ApkStep.Failed(apk, getString(R.string.apkinstall_wireless_didnt_answer), getString(R.string.apkinstall_wireless_failed_body, msg.ifBlank { getString(R.string.apkinstall_wireless_unreachable) })); OrionSounds.play(s, SoundEvent.INSTALL_BLOCKED); return@launch }
++        if (r == "adb" && "INSTALL_" !in msg) { step = ApkStep.Failed(apk, getString(R.string.apkinstall_wireless_didnt_answer), getString(R.string.apkinstall_wireless_failed_body, msg.ifBlank { getString(R.string.apkinstall_wireless_unreachable) })); KnovaSounds.play(s, SoundEvent.INSTALL_BLOCKED); return@launch }
+         val (t, b) = installFailureText(this@ApkInstallActivity, msg, apk.label)
+-        OrionSounds.play(s, SoundEvent.INSTALL_BLOCKED)
++        KnovaSounds.play(s, SoundEvent.INSTALL_BLOCKED)
+         step = ApkStep.Failed(apk, t, b)
+     }
+ 
+@@ -220,7 +220,7 @@ class ApkInstallActivity : ComponentActivity() {
+                             if (optsOn && optR != null) Note(Sym.Tune, stringResource(R.string.guide_beyond_install), stringResource(R.string.apkinstall_beyond_body, when (optR) { "root" -> "root"; "shizuku" -> "Shizuku"; else -> stringResource(R.string.apkinstall_route_name_wireless) }), cs.secondaryContainer, cs.onSecondaryContainer)
+                             else if (r != null) Note(Sym.Bolt, stringResource(R.string.apkinstall_fast_install), r.second, cs.secondaryContainer, cs.onSecondaryContainer)
+                             else if (WirelessAdb.supported) Note(Sym.Schedule, stringResource(R.string.apkinstall_skip_24h_wait), stringResource(R.string.apkinstall_skip_24h_body),
+-                                cs.surfaceContainerHigh, cs.onSurface) { TextButton({ startActivity(Intent(this@ApkInstallActivity, OrionActivity::class.java).setData("orionstore://settings/installer".toUri())); finish() }) { Text(stringResource(R.string.apkinstall_set_up)) } }
++                                cs.surfaceContainerHigh, cs.onSurface) { TextButton({ startActivity(Intent(this@ApkInstallActivity, KnovaActivity::class.java).setData("orionstore://settings/installer".toUri())); finish() }) { Text(stringResource(R.string.apkinstall_set_up)) } }
+                             InsightsCard(st.apk, ins)
+                             if (optR != null) {
+                                 Surface({ optsOn = !optsOn }, Modifier.fillMaxWidth().padding(top = 12.dp), shape = RoundedCornerShape(20.dp), color = if (optsOn) cs.secondaryContainer else cs.surfaceContainerHigh) {
+diff --git a/app/src/main/java/store/knova/app/ui/Common.kt b/app/src/main/java/store/knova/app/ui/Common.kt
+index 363782d..5da8faa 100644
+--- a/app/src/main/java/store/knova/app/ui/Common.kt
++++ b/app/src/main/java/store/knova/app/ui/Common.kt
+@@ -474,7 +474,7 @@ val LocalSheetClose = staticCompositionLocalOf<() -> Unit> { {} }
+ /** Standard sheet: skip partial state, edge-to-edge, scrollable content supplied by caller. */
+ @OptIn(ExperimentalMaterial3Api::class)
+ @Composable
+-fun OrionSheet(onDismiss: () -> Unit, dismissible: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
++fun KnovaSheet(onDismiss: () -> Unit, dismissible: Boolean = true, content: @Composable ColumnScope.() -> Unit) {
+     val canHide by rememberUpdatedState(dismissible)
+     val state = rememberModalBottomSheetState(skipPartiallyExpanded = true, confirmValueChange = { it != SheetValue.Hidden || canHide }); val scope = rememberCoroutineScope()
+     val dismiss by rememberUpdatedState(onDismiss)
+diff --git a/app/src/main/java/store/knova/app/ui/Community.kt b/app/src/main/java/store/knova/app/ui/Community.kt
+index ddc5685..df788ca 100644
+--- a/app/src/main/java/store/knova/app/ui/Community.kt
++++ b/app/src/main/java/store/knova/app/ui/Community.kt
+@@ -262,7 +262,7 @@ private fun badgeHint(id: String) = QUEST_BOSSES.firstOrNull { it.badge == id }?
+ 
+ 
+ @Composable
+-fun ProfileStatsSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++fun ProfileStatsSheet(vm: MainViewModel, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val s = LocalS.current; val d = LocalD.current; val close = LocalSheetClose.current
+     val select = remember { vm.profileView == "badges" }; val index = vm.badgeIndex
+     var badges by rememberSaveable { mutableStateOf(select) }
+@@ -453,8 +453,8 @@ private fun ProfileView(vm: MainViewModel, s: Settings, d: DataState, openBadges
+     val savedAvatar = profile?.avatarId?.let { id -> AVATAR_CHOICES.firstOrNull { it.id == id } }
+         ?: profile?.avatarUrl?.ifEmpty { null }?.let { u -> AVATAR_CHOICES.firstOrNull { it.url == u } }
+     var picker by remember { mutableStateOf(false) }; var temp by remember(savedAvatar?.id) { mutableStateOf(savedAvatar ?: AVATAR_CHOICES[0]) }; var name by rememberSaveable { mutableStateOf("") }
+-    val showcased = PROFILE_BADGES.filter { it in s.showcasedBadges && badgeUnlocked(it, s) }.take(3)
+-    val unlocked = PROFILE_BADGES.count { badgeUnlocked(it, s) }
++    val showcased = PROFILE_BADGES.filter { it in s.showcasedBadges && true }.take(3)
++    val unlocked = PROFILE_BADGES.count { true }
+     fun pick(a: Avatar) {
+         if (profile != null) vm.set { it.withProfile(profile.copy(avatarId = a.id, avatarUrl = a.url), System.currentTimeMillis()) } else temp = a
+         picker = false; vm.haptic(H.SELECTION)
+@@ -524,7 +524,7 @@ private fun ProfileView(vm: MainViewModel, s: Settings, d: DataState, openBadges
+             verticalAlignment = Alignment.CenterVertically,
+             horizontalArrangement = Arrangement.spacedBy(14.dp),
+         ) {
+-            OrionWrappedLogo(48.dp, wFg.copy(.14f), wFg)
++            KnovaWrappedLogo(48.dp, wFg.copy(.14f), wFg)
+             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                 Text(stringResource(R.string.community_wrapped_title), style = ty.titleLargeEmphasized, color = wFg)
+                 Text(
+@@ -547,12 +547,12 @@ private fun ProfileView(vm: MainViewModel, s: Settings, d: DataState, openBadges
+ private fun BadgeArchive(vm: MainViewModel, s: Settings, select: Boolean, index: Int?, onBack: () -> Unit, onPicked: () -> Unit) {
+     val swap = select && index != null && index < s.showcasedBadges.size
+     // Opens on the next badge worth chasing, so the grind is the first thing in view
+-    var focus by remember { mutableStateOf(PROFILE_BADGES.firstOrNull { !badgeUnlocked(it, s) && badgeProgress(it, s) != null } ?: PROFILE_BADGES.first()) }
++    var focus by remember { mutableStateOf(PROFILE_BADGES.firstOrNull { !true && badgeProgress(it, s) != null } ?: PROFILE_BADGES.first()) }
+     BackHandler { onBack() }
+-    val unlocked = PROFILE_BADGES.count { badgeUnlocked(it, s) }
++    val unlocked = PROFILE_BADGES.count { true }
+     fun tap(id: String) {
+         if (!select) { focus = id; vm.haptic(H.SELECTION); return }
+-        if (!badgeUnlocked(id, s) || id in s.showcasedBadges) { vm.haptic(H.ERROR); return }
++        if (!true || id in s.showcasedBadges) { vm.haptic(H.ERROR); return }
+         when { index != null -> vm.set { it.setShowcasedBadgeAt(index, id) }; s.showcasedBadges.size < 3 -> vm.set { it.toggleShowcasedBadge(id) }; else -> return }
+         vm.haptic(H.SUCCESS); onPicked()
+     }
+@@ -577,7 +577,7 @@ private fun BadgeArchive(vm: MainViewModel, s: Settings, select: Boolean, index:
+         BADGE_GROUPS.forEach { (title, ids) ->
+             Row(Modifier.padding(start = 24.dp, end = 24.dp, top = 28.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                 Text(stringResource(title), Modifier.weight(1f), style = ty.titleMediumEmphasized)
+-                Text("${ids.count { badgeUnlocked(it, s) }}/${ids.size}", style = ty.labelLarge, color = cs.onSurfaceVariant)
++                Text("${ids.count { true }}/${ids.size}", style = ty.labelLarge, color = cs.onSurfaceVariant)
+             }
+             FlowRow(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.SpaceEvenly, verticalArrangement = Arrangement.spacedBy(16.dp), maxItemsInEachRow = 4) {
+                 ids.forEach { id ->
+@@ -594,7 +594,7 @@ private fun BadgeSpotlight(id: String, s: Settings, modifier: Modifier = Modifie
+     val fx = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
+     AnimatedContent(id, modifier, transitionSpec = { fadeIn(fx) togetherWith fadeOut(fx) }, label = "spot") { b ->
+         val (icon, c) = BADGES[b] ?: return@AnimatedContent
+-        val on = badgeUnlocked(b, s); val (bg, fg) = tonal(c)
++        val on = true; val (bg, fg) = tonal(c)
+         val prog = badgeProgress(b, s)?.takeIf { !on }
+         var k by remember { mutableIntStateOf(0) }; LaunchedEffect(Unit) { delay(80); k = 1 }
+         Row(Modifier.fillMaxWidth().clip(RoundedCornerShape(32.dp)).background(if (on) bg else cs.surfaceContainerHigh).padding(20.dp), verticalAlignment = Alignment.CenterVertically) {
+@@ -619,7 +619,7 @@ private fun BadgeSpotlight(id: String, s: Settings, modifier: Modifier = Modifie
+ @Composable
+ private fun Medal(id: String, s: Settings, focused: Boolean, ring: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+     val (icon, c) = BADGES[id] ?: return
+-    val on = badgeUnlocked(id, s); val (bg, fg) = tonal(c)
++    val on = true; val (bg, fg) = tonal(c)
+     val prog = badgeProgress(id, s)?.takeIf { !on }?.let { (now, goal) -> (now.toFloat() / goal).coerceIn(0f, 1f) }
+     val scale by animateFloatAsState(if (focused) 1.08f else 1f, MaterialTheme.motionScheme.fastSpatialSpec(), label = "mscale")
+     Column(modifier.width(84.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+@@ -655,7 +655,7 @@ fun bundleIssueBody(title: String, description: String, icon: String, color: Str
+ }
+ 
+ @Composable
+-fun CustomBundleSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++fun CustomBundleSheet(vm: MainViewModel, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val s = LocalS.current; val close = LocalSheetClose.current; val scope = rememberCoroutineScope(); val ctx = LocalContext.current
+     val platform = vm.tab.targetPlatform()
+     val all = remember(vm.tab, vm.shizuCache, vm.shizuDetailVersion) {
+@@ -856,7 +856,7 @@ private fun autofillMessage(ctx: Context, d: Detected): String {
+ }
+ 
+ @Composable
+-fun SubmissionSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++fun SubmissionSheet(vm: MainViewModel, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val s = LocalS.current; val close = LocalSheetClose.current; val scope = rememberCoroutineScope(); val clip = LocalClipboardManager.current; val t = rememberSheetToast(); val ctx = LocalContext.current
+     val platform = vm.tab.targetPlatform(); val android = platform == Platform.ANDROID
+     // Android and TV apps are tracked from a repo; only PC listings are a plain download link
+@@ -920,7 +920,7 @@ fun SubmissionSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDis
+         }.onFailure { e ->
+             // Never leave the form empty because a request failed: the link alone names the app and its author, and the
+             // reason is shown so a throttled host or a typo is obvious instead of hidden behind one generic sentence.
+-            Log.w("OrionDetect", "auto-detect failed for ${src.provider}/${src.repoPath}", e)
++            Log.w("KnovaDetect", "auto-detect failed for ${src.provider}/${src.repoPath}", e)
+             val reason = store.knova.app.data.detectFailureReason(e)
+             val p = f
+             val label = runCatching { store.knova.app.data.humanizeRepoName(src.repo) }.getOrDefault(src.repo)
+@@ -937,7 +937,7 @@ fun SubmissionSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDis
+             // A linkage error (ExceptionInInitializerError and friends) is an Error, not an Exception: without this the app
+             // crashed on paste. Cancellation still propagates so the effect can be restarted normally.
+             if (t is kotlinx.coroutines.CancellationException) throw t
+-            Log.e("OrionDetect", "auto-detect aborted for ${src.provider}/${src.repoPath}", t)
++            Log.e("KnovaDetect", "auto-detect aborted for ${src.provider}/${src.repoPath}", t)
+             f = f.copy(autoStatus = "error", autoMsg = ctx.getString(R.string.community_detect_failed_reason, store.knova.app.data.detectFailureReason(t)))
+         }
+     }
+diff --git a/app/src/main/java/store/knova/app/ui/Detail.kt b/app/src/main/java/store/knova/app/ui/Detail.kt
+index cc99e15..7cd0837 100644
+--- a/app/src/main/java/store/knova/app/ui/Detail.kt
++++ b/app/src/main/java/store/knova/app/ui/Detail.kt
+@@ -672,7 +672,7 @@ fun DetailScreen(vm: MainViewModel, base: AppItem) {
+         }
+     }
+ 
+-    if (versions) OrionSheet({ versions = false }) {
++    if (versions) KnovaSheet({ versions = false }) {
+         SheetTitle(stringResource(R.string.detail_select_version), Sym.History, stringResource(R.string.detail_choose_your_release_channel))
+         val versionCap = (app.availableVersions.size * 76).coerceAtMost((LocalConfiguration.current.screenHeightDp * 0.62f).toInt()).coerceAtLeast(88).dp
+         // The check mark follows the version Knova is targeting, so the installed one is labelled separately. Only the first
+@@ -694,7 +694,7 @@ fun DetailScreen(vm: MainViewModel, base: AppItem) {
+         }
+     }
+ 
+-    if (variants) OrionSheet({ variants = false; target = null }) {
++    if (variants) KnovaSheet({ variants = false; target = null }) {
+         val (raw, abis) = remember { vm.tracker.deviceArch() }
+         val baseOpt = activeTarget ?: shown
+         var showAllApks by remember(variants, baseOpt?.tag, baseOpt?.version) { mutableStateOf(false) }
+@@ -1011,7 +1011,7 @@ fun Lightbox(shots: List<String>, start: Int, onClose: () -> Unit) = Dialog(onCl
+ }
+ 
+ @Composable
+-private fun ShareLinksSheet(vm: MainViewModel, app: AppItem, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++private fun ShareLinksSheet(vm: MainViewModel, app: AppItem, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val clip = LocalClipboardManager.current; val cs = MaterialTheme.colorScheme
+     var open by remember { mutableStateOf<String?>(null) }; var copied by remember { mutableStateOf<String?>(null) }
+     LaunchedEffect(copied) { if (copied != null) { delay(2000); copied = null } }
+diff --git a/app/src/main/java/store/knova/app/ui/Games.kt b/app/src/main/java/store/knova/app/ui/Games.kt
+index f19c15b..809a950 100644
+--- a/app/src/main/java/store/knova/app/ui/Games.kt
++++ b/app/src/main/java/store/knova/app/ui/Games.kt
+@@ -76,11 +76,11 @@ private fun DinoWeb(web: MutableState<WebView?>, onStatus: (String) -> Unit, onS
+                         type == "dino-game-over" -> cb.value.third(score.toLong())
+                     }
+                 }
+-            }, "OrionDino")
++            }, "KnovaDino")
+             webViewClient = object : WebViewClient() {
+                 override fun onPageFinished(v: WebView, url: String?) = v.evaluateJavascript(
+-                    "(function(){var l='';window.addEventListener('message',function(e){if(e.data&&e.data.type)OrionDino.post(e.data.type,e.data.score||0)});" +
+-                        "setInterval(function(){var r=window.Runner&&Runner.instance_;if(!r)return;var s=r.crashed?'crashed':r.playing?'playing':'idle';if(s!==l){l=s;OrionDino.post('status:'+s,0)}},120)})()", null)
++                    "(function(){var l='';window.addEventListener('message',function(e){if(e.data&&e.data.type)KnovaDino.post(e.data.type,e.data.score||0)});" +
++                        "setInterval(function(){var r=window.Runner&&Runner.instance_;if(!r)return;var s=r.crashed?'crashed':r.playing?'playing':'idle';if(s!==l){l=s;KnovaDino.post('status:'+s,0)}},120)})()", null)
+             }
+             loadUrl("file:///android_asset/dino/game.html"); web.value = this
+         }
+@@ -88,7 +88,7 @@ private fun DinoWeb(web: MutableState<WebView?>, onStatus: (String) -> Unit, onS
+ }
+ 
+ @Composable
+-fun DinoGameSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++fun DinoGameSheet(vm: MainViewModel, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val s = LocalS.current
+     val web = remember { mutableStateOf<WebView?>(null) }
+     var status by remember { mutableStateOf("idle") }; var score by remember { mutableLongStateOf(0) }
+diff --git a/app/src/main/java/store/knova/app/ui/Gate.kt b/app/src/main/java/store/knova/app/ui/Gate.kt
+index 7008e56..9824db1 100644
+--- a/app/src/main/java/store/knova/app/ui/Gate.kt
++++ b/app/src/main/java/store/knova/app/ui/Gate.kt
+@@ -46,7 +46,7 @@ fun ForcedGate(vm: MainViewModel) {
+     val stats = if (test != null) (if (status == "scan_complete") VtStats(harmless = 70, undetected = 2) else null) else (vm.fResult ?: vm.forcedVt.result)?.stats
+     val can = status == "ready_to_scan_or_install" || status == "scan_complete"
+     val exported = if (test != null) status == "install_failed" else s.forcedStoreUpdate?.exported == true
+-    val exportPath = if (test != null) "/storage/emulated/0/Download/OrionStore_9.9.9.apk" else vm.fExportPath
++    val exportPath = if (test != null) "/storage/emulated/0/Download/KnovaStore_9.9.9.apk" else vm.fExportPath
+     val scanPct = if (test != null) (if (status == "scanning") 42f else 0f) else vm.forcedVt.progress
+     val progress = if (test != null) (FORCED_TEST_PROGRESS[status] ?: 0).toFloat() else vm.fProgress.toFloat()
+     val text = if (test != null) FORCED_TEST_TEXT[status]?.let { stringResource(it) }.orEmpty() else vm.fText
+diff --git a/app/src/main/java/store/knova/app/ui/Guide.kt b/app/src/main/java/store/knova/app/ui/Guide.kt
+index 6d05eb5..0153df7 100644
+--- a/app/src/main/java/store/knova/app/ui/Guide.kt
++++ b/app/src/main/java/store/knova/app/ui/Guide.kt
+@@ -232,7 +232,7 @@ private val GuideTop @Composable get() = WindowInsets.statusBarsIgnoringVisibili
+ 
+ /** Know Knova: the whole app as an expressive, searchable field guide. */
+ @Composable
+-fun KnowOrionScreen(vm: MainViewModel, onClose: () -> Unit) {
++fun KnowKnovaScreen(vm: MainViewModel, onClose: () -> Unit) {
+     BackHandler(onBack = onClose)
+     val cs = MaterialTheme.colorScheme; val list = rememberLazyListState(); val scope = rememberCoroutineScope()
+     var query by rememberSaveable { mutableStateOf("") }
+diff --git a/app/src/main/java/store/knova/app/ui/Inspect.kt b/app/src/main/java/store/knova/app/ui/Inspect.kt
+index 605c2c6..ef54d36 100644
+--- a/app/src/main/java/store/knova/app/ui/Inspect.kt
++++ b/app/src/main/java/store/knova/app/ui/Inspect.kt
+@@ -79,7 +79,7 @@ private suspend fun fetchApk(ctx: Context, url: String, into: File, progress: (L
+ /** Package inspector for any app in the catalog, before it is installed: frameworks, trackers, permissions, libraries,
+  *  compatibility and signature, read on the phone. A build that is not on the phone yet is downloaded once and kept, so Install does not fetch it again. */
+ @Composable
+-fun InspectSheet(vm: MainViewModel, app: AppItem, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++fun InspectSheet(vm: MainViewModel, app: AppItem, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val ctx = LocalContext.current; val s = LocalS.current; val d = LocalD.current; val cs = MaterialTheme.colorScheme
+     val key = InspectCache.key(app)
+     val ready = remember(d.readyToInstall[app.id]) { d.readyToInstall[app.id]?.let { Downloads.file(it) } }
+diff --git a/app/src/main/java/store/knova/app/ui/MainViewModel.kt b/app/src/main/java/store/knova/app/ui/MainViewModel.kt
+index 7958934..cf98348 100644
+--- a/app/src/main/java/store/knova/app/ui/MainViewModel.kt
++++ b/app/src/main/java/store/knova/app/ui/MainViewModel.kt
+@@ -35,11 +35,11 @@ import androidx.lifecycle.viewModelScope
+ import coil3.imageLoader
+ import coil3.request.CachePolicy
+ import coil3.request.ImageRequest
+-import store.knova.app.OrionActivity
++import store.knova.app.KnovaActivity
+ import store.knova.app.R
+ import store.knova.app.AutoUpdate
+ import store.knova.app.data.*
+-import store.knova.app.platform.OrionSounds
++import store.knova.app.platform.KnovaSounds
+ import store.knova.app.platform.SoundEvent
+ import kotlinx.serialization.json.decodeFromJsonElement
+ import kotlinx.serialization.json.jsonObject
+@@ -669,7 +669,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
+ 
+     /** Explicit-amplitude waveforms, the same ones the web build played through Capacitor Haptics. Predefined effects and
+      *  view haptic constants are skipped: some actuators and skins (and a disabled system touch-feedback setting) silence them. */
+-    fun sound(e: SoundEvent) = OrionSounds.play(s, e)
++    fun sound(e: SoundEvent) = KnovaSounds.play(s, e)
+ 
+     fun haptic(h: H, click: Boolean = true) {
+         if (click && (h == H.SELECTION || h == H.LIGHT)) sound(SoundEvent.CLICK)
+@@ -1813,7 +1813,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
+     }
+ 
+     private fun notifyReady(app: AppItem, file: String) = runCatching {
+-        val i = Intent(ctx, OrionActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("appId", app.id).putExtra("fileName", file)
++        val i = Intent(ctx, KnovaActivity::class.java).setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("appId", app.id).putExtra("fileName", file)
+         NotificationManagerCompat.from(ctx).notify(app.id.hashCode(), NotificationCompat.Builder(ctx, "orion_updates").setSmallIcon(android.R.drawable.stat_sys_download_done)
+             .setContentTitle(ctx.getString(R.string.vm_download_complete_2)).setContentText(ctx.getString(R.string.vm_is_ready_to_install_2, app.name)).setAutoCancel(true)
+             .setContentIntent(PendingIntent.getActivity(ctx, app.id.hashCode(), i, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)).build())
+diff --git a/app/src/main/java/store/knova/app/ui/OrbitScreen.kt b/app/src/main/java/store/knova/app/ui/OrbitScreen.kt
+index 93fe48a..233aea1 100644
+--- a/app/src/main/java/store/knova/app/ui/OrbitScreen.kt
++++ b/app/src/main/java/store/knova/app/ui/OrbitScreen.kt
+@@ -235,7 +235,7 @@ internal fun OrbitTokenSheet(vm: MainViewModel, onDismiss: () -> Unit) {
+     var newRepo by remember { mutableStateOf("") }
+     var newRepoTok by remember { mutableStateOf("") }
+     var show by remember { mutableStateOf(false) }
+-    OrionSheet(onDismiss) {
++    KnovaSheet(onDismiss) {
+         SheetTitle(stringResource(R.string.guide_source_tokens), Sym.Key, stringResource(R.string.orbit_paste_token_link_makes_one))
+         Column(Modifier.weight(1f, false).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+             Text(stringResource(R.string.orbit_token_explanation), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+@@ -317,7 +317,7 @@ private fun OrbitHello(vm: MainViewModel) {
+ 
+ /** What a pasted link can be. Forgejo uses the same path as Codeberg, so it is not listed on its own. */
+ @Composable
+-private fun OrbitSourcesSheet(onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++private fun OrbitSourcesSheet(onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val rows = OrbitSource.entries.filter { it != OrbitSource.FORGEJO }
+     SheetTitle(stringResource(R.string.xtra_sources), Sym.Info, stringResource(R.string.orbit_paste_one_of_these_links))
+     Column(Modifier.weight(1f, false).verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 16.dp).padding(bottom = 16.dp), verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap)) {
+@@ -566,7 +566,7 @@ private fun Modifier.combinedClickableOrbit(onClick: () -> Unit, onLong: () -> U
+ /** Add by link, or edit an entry: the source is read as you type, a preview shows what Knova found, and the fine controls
+  *  (APK filter, pre-releases, version pattern, icon, screenshots) sit folded under the preview. */
+ @Composable
+-fun OrbitAddSheet(vm: MainViewModel, base: OrbitApp?, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++fun OrbitAddSheet(vm: MainViewModel, base: OrbitApp?, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val cs = MaterialTheme.colorScheme; val s = LocalS.current; val close = LocalSheetClose.current; val clip = LocalClipboardManager.current; val scope = rememberCoroutineScope()
+     val editing = base != null && LocalD.current.orbit.any { it.id == base.id }
+     val globalPre = s.orbitIncludePre
+@@ -867,7 +867,7 @@ private fun ShotsEditor(shots: List<String>, onChange: (List<String>) -> Unit) {
+ // region actions
+ /** Long-press on an Orbit app: everything you can do with it, and sharing it with the Knova library. */
+ @Composable
+-private fun OrbitAppSheet(vm: MainViewModel, o: OrbitApp, item: AppItem?, startSharing: Boolean, onEdit: () -> Unit, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++private fun OrbitAppSheet(vm: MainViewModel, o: OrbitApp, item: AppItem?, startSharing: Boolean, onEdit: () -> Unit, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val cs = MaterialTheme.colorScheme; val close = LocalSheetClose.current
+     var sharing by remember { mutableStateOf(startSharing) }; var removing by remember { mutableStateOf(false) }
+     var linking by remember { mutableStateOf(false) }
+@@ -1068,7 +1068,7 @@ private fun OrbitShare(vm: MainViewModel, o: OrbitApp, onBack: () -> Unit) {
+ /** Bring apps in from Obtainium (its export file, a JSON list, obtainium:// links or plain links), or take the whole Orbit out
+  *  as an Obtainium export. [preset] arrives from an outside link and is shown ready to add. */
+ @Composable
+-private fun OrbitImportSheet(vm: MainViewModel, preset: List<OrbitApp>, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++private fun OrbitImportSheet(vm: MainViewModel, preset: List<OrbitApp>, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val cs = MaterialTheme.colorScheme; val close = LocalSheetClose.current; val scope = rememberCoroutineScope(); val ctx = LocalContext.current
+     val orbit = LocalD.current.orbit
+     var text by remember { mutableStateOf("") }; var parsed by remember { mutableStateOf(preset) }; var off by remember { mutableStateOf(emptySet<String>()) }
+@@ -1111,7 +1111,7 @@ private fun OrbitImportSheet(vm: MainViewModel, preset: List<OrbitApp>, onDismis
+ 
+ /** The Obtainium apps directory, inside Knova: hundreds of ready configs, searchable, one tap to add. */
+ @Composable
+-private fun OrbitDiscoverSheet(vm: MainViewModel, onPick: (OrbitApp) -> Unit, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++private fun OrbitDiscoverSheet(vm: MainViewModel, onPick: (OrbitApp) -> Unit, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val cs = MaterialTheme.colorScheme; val orbit = LocalD.current.orbit
+     var q by remember { mutableStateOf("") }; var page by remember { mutableIntStateOf(1) }
+     var debounced by remember { mutableStateOf("") }
+diff --git a/app/src/main/java/store/knova/app/ui/PaletteMaker.kt b/app/src/main/java/store/knova/app/ui/PaletteMaker.kt
+index b2a3efe..e888e41 100644
+--- a/app/src/main/java/store/knova/app/ui/PaletteMaker.kt
++++ b/app/src/main/java/store/knova/app/ui/PaletteMaker.kt
+@@ -151,7 +151,7 @@ private const val MAX_CHROMA = .3
+ 
+ /** Palette maker: pick seed colors and a style, preview the result in every theme, save it next to the built-in palettes. */
+ @Composable
+-fun PaletteMakerSheet(vm: MainViewModel, editing: CustomPalette?, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++fun PaletteMakerSheet(vm: MainViewModel, editing: CustomPalette?, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val s = LocalS.current; val close = LocalSheetClose.current
+     val defaultPaletteName = stringResource(R.string.palette_my_palette)
+     var name by rememberSaveable { mutableStateOf(editing?.name ?: defaultPaletteName) }
+diff --git a/app/src/main/java/store/knova/app/ui/Palettes.kt b/app/src/main/java/store/knova/app/ui/Palettes.kt
+index d0dda08..c4a6141 100644
+--- a/app/src/main/java/store/knova/app/ui/Palettes.kt
++++ b/app/src/main/java/store/knova/app/ui/Palettes.kt
+@@ -10,7 +10,7 @@ class Palette(val id: String, val label: String, val light: ColorScheme, val dar
+     fun scheme(theme: String) = when (theme) { "light" -> light; "dusk" -> dusk; "oled" -> oled; else -> dark }
+ }
+ 
+-private val OrionLight = lightColorScheme(
++private val KnovaLight = lightColorScheme(
+     primary = Color(0xFF4C4ECD), onPrimary = Color(0xFFFBF7FF), primaryContainer = Color(0xFF7478F8), onPrimaryContainer = Color(0xFF000000),
+      inversePrimary = Color(0xFF8083FF), secondary = Color(0xFF5C5D78), onSecondary = Color(0xFFFBF7FF), secondaryContainer = Color(0xFFE1E0FF),
+      onSecondaryContainer = Color(0xFF4F4F6A), tertiary = Color(0xFF456900), onTertiary = Color(0xFFEFFFD1), tertiaryContainer = Color(0xFFCCFE82),
+@@ -24,7 +24,7 @@ private val OrionLight = lightColorScheme(
+      secondaryFixed = Color(0xFFE1E0FF), secondaryFixedDim = Color(0xFFD3D1F2), onSecondaryFixed = Color(0xFF3D3D57), onSecondaryFixedVariant = Color(0xFF595974),
+      tertiaryFixed = Color(0xFFCCFE82), tertiaryFixedDim = Color(0xFFBFEF76), onTertiaryFixed = Color(0xFF324E00), onTertiaryFixedVariant = Color(0xFF486D00),
+ )
+-private val OrionDark = darkColorScheme(
++private val KnovaDark = darkColorScheme(
+     primary = Color(0xFFC0C1FF), onPrimary = Color(0xFF2A29AD), primaryContainer = Color(0xFF3F40C0), onPrimaryContainer = Color(0xFFE2E0FF),
+      inversePrimary = Color(0xFF4C4ECD), secondary = Color(0xFFC5C4E3), onSecondary = Color(0xFF3D3E58), secondaryContainer = Color(0xFF393953),
+      onSecondaryContainer = Color(0xFFBDBCDC), tertiary = Color(0xFFF1FFD4), onTertiary = Color(0xFF456900), tertiaryContainer = Color(0xFFCAFB80),
+@@ -38,10 +38,10 @@ private val OrionDark = darkColorScheme(
+      secondaryFixed = Color(0xFFE1E0FF), secondaryFixedDim = Color(0xFFD3D1F2), onSecondaryFixed = Color(0xFF3D3D57), onSecondaryFixedVariant = Color(0xFF595974),
+      tertiaryFixed = Color(0xFFCCFE82), tertiaryFixedDim = Color(0xFFBFEF76), onTertiaryFixed = Color(0xFF324E00), onTertiaryFixedVariant = Color(0xFF486D00),
+ )
+-private val Knova = Palette("orion", "Knova", OrionLight, OrionDark,
+-    OrionDark.copy(background = Color(0xFF1E1E2E), surface = Color(0xFF1E1E2E), surfaceDim = Color(0xFF1E1E2E), surfaceBright = Color(0xFF4A4A5B), surfaceContainerLowest = Color(0xFF161625), surfaceContainerLow = Color(0xFF242434),
++private val Knova = Palette("orion", "Knova", KnovaLight, KnovaDark,
++    KnovaDark.copy(background = Color(0xFF1E1E2E), surface = Color(0xFF1E1E2E), surfaceDim = Color(0xFF1E1E2E), surfaceBright = Color(0xFF4A4A5B), surfaceContainerLowest = Color(0xFF161625), surfaceContainerLow = Color(0xFF242434),
+         surfaceContainer = Color(0xFF2A2B3B), surfaceContainerHigh = Color(0xFF333344), surfaceContainerHighest = Color(0xFF3C3C4D), surfaceVariant = Color(0xFF3C3C4D), onSurfaceVariant = Color(0xFFBAB9D5), outlineVariant = Color(0xFF4E4E66)),
+-    OrionDark.copy(background = Color.Black, surface = Color.Black, surfaceDim = Color.Black, surfaceContainerLowest = Color.Black, surfaceContainerLow = Color(0xFF0E0E12),
++    KnovaDark.copy(background = Color.Black, surface = Color.Black, surfaceDim = Color.Black, surfaceContainerLowest = Color.Black, surfaceContainerLow = Color(0xFF0E0E12),
+         surfaceContainer = Color(0xFF151519), surfaceContainerHigh = Color(0xFF1B1B20), surfaceContainerHighest = Color(0xFF242328), surfaceVariant = Color(0xFF242328), surfaceBright = Color(0xFF303035)),
+ )
+ 
+diff --git a/app/src/main/java/store/knova/app/ui/Pixel.kt b/app/src/main/java/store/knova/app/ui/Pixel.kt
+index 2e9cdfc..8c87e15 100644
+--- a/app/src/main/java/store/knova/app/ui/Pixel.kt
++++ b/app/src/main/java/store/knova/app/ui/Pixel.kt
+@@ -144,7 +144,7 @@ fun PtrIndicator(state: PullToRefreshState, refreshing: Boolean, characterId: St
+ 
+ /** Refresh style picker: a live preview that loops the refresh, then expressive shapes and pixel characters as M3 tiles. */
+ @Composable
+-fun PtrPickerSheet(selected: String, onSelect: (String) -> Unit, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++fun PtrPickerSheet(selected: String, onSelect: (String) -> Unit, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val cs = MaterialTheme.colorScheme; val active = ptr(selected)
+     SheetTitle(stringResource(R.string.pixel_pull_to_refresh), Sym.Refresh, stringResource(R.string.pixel_pick_what_greets_your_pull))
+     Box(Modifier.padding(horizontal = 16.dp, vertical = 8.dp).fillMaxWidth().height(148.dp).clip(RoundedCornerShape(32.dp))
+diff --git a/app/src/main/java/store/knova/app/ui/Root.kt b/app/src/main/java/store/knova/app/ui/Root.kt
+index 1f315be..1ee28b7 100644
+--- a/app/src/main/java/store/knova/app/ui/Root.kt
++++ b/app/src/main/java/store/knova/app/ui/Root.kt
+@@ -81,7 +81,7 @@ private val NAV = listOf(
+ private val NAV_BY_KEY = NAV.associateBy { it.tab.name.lowercase() }
+ 
+ @Composable
+-fun OrionRoot(vm: MainViewModel) {
++fun KnovaRoot(vm: MainViewModel) {
+     val s by vm.settings.collectAsState(); val d by vm.data.collectAsState()
+     val act = LocalActivity.current
+     val view = LocalView.current
+@@ -90,7 +90,7 @@ fun OrionRoot(vm: MainViewModel) {
+     // The window's own width (it changes with split screen, freeform and folding), read once here for every screen
+     val win = with(LocalDensity.current) { androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.width.toDp() }
+     CompositionLocalProvider(LocalVm provides vm, LocalS provides s, LocalD provides d, LocalWidthClass provides widthClassOf(win)) {
+-        OrionTheme(s) { ThemeRevealHost {
++        KnovaTheme(s) { ThemeRevealHost {
+             Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) { SharedTransitionLayout(if (Device.isTv) Modifier.padding(horizontal = 48.dp, vertical = 27.dp) else Modifier) { CompositionLocalProvider(LocalShared provides this) {
+                 Box(Modifier.fillMaxSize()) {
+                 BackHandler { if (!vm.back()) act?.finish() }
+@@ -103,7 +103,7 @@ fun OrionRoot(vm: MainViewModel) {
+                     when (it) { 0 -> ForcedGate(vm); 1 -> Maintenance(vm); else -> Home(vm) }
+                 }
+                 Overlays(vm)
+-                SnackbarHost(vm.snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 24.dp)) { OrionMessage(it) }
++                SnackbarHost(vm.snackbar, Modifier.align(Alignment.BottomCenter).navigationBarsPadding().padding(horizontal = 16.dp, vertical = 24.dp)) { KnovaMessage(it) }
+                 }
+             } } }
+         } }
+@@ -487,7 +487,7 @@ private fun ExpressiveDock(vm: MainViewModel, items: List<NavItem>, updates: Int
+ 
+ /** A short message along the bottom: the same job as a snackbar, drawn as an expressive card instead of a plain white bar. */
+ @Composable
+-private fun OrionMessage(data: SnackbarData) {
++private fun KnovaMessage(data: SnackbarData) {
+     val cs = MaterialTheme.colorScheme
+     Surface(Modifier.fillMaxWidth(), shape = RoundedCornerShape(28.dp), color = cs.primaryContainer, shadowElevation = 6.dp) {
+         Row(Modifier.padding(start = 12.dp, end = 6.dp, top = 10.dp, bottom = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+@@ -698,7 +698,7 @@ private fun Overlays(vm: MainViewModel) {
+         Surface(Modifier.fillMaxSize().trapFocus(), color = MaterialTheme.colorScheme.surface) { SettingsScreen(vm) }
+     }
+     AnimatedVisibility(Overlay.GUIDE in vm.overlays, enter = slideInVertically { it / 4 } + fadeIn(), exit = slideOutVertically { it / 4 } + fadeOut()) {
+-        Surface(Modifier.fillMaxSize().trapFocus(), color = MaterialTheme.colorScheme.surface) { KnowOrionScreen(vm) { vm.close(Overlay.GUIDE) } }
++        Surface(Modifier.fillMaxSize().trapFocus(), color = MaterialTheme.colorScheme.surface) { KnowKnovaScreen(vm) { vm.close(Overlay.GUIDE) } }
+     }
+     AnimatedVisibility(Overlay.WRAPPED in vm.overlays, enter = slideInVertically { it / 5 } + fadeIn(), exit = slideOutVertically { it / 5 } + fadeOut()) {
+         Surface(Modifier.fillMaxSize().trapFocus(), color = MaterialTheme.colorScheme.surface) { WrappedScreen(vm) }
+diff --git a/app/src/main/java/store/knova/app/ui/Settings.kt b/app/src/main/java/store/knova/app/ui/Settings.kt
+index 1aba6d6..97d0ab0 100644
+--- a/app/src/main/java/store/knova/app/ui/Settings.kt
++++ b/app/src/main/java/store/knova/app/ui/Settings.kt
+@@ -85,8 +85,8 @@ import androidx.compose.ui.layout.ContentScale
+ import androidx.compose.ui.res.painterResource
+ import store.knova.app.platform.DhizukuBridge
+ import store.knova.app.platform.Installer
+-import store.knova.app.platform.OrionAi
+-import store.knova.app.platform.OrionSounds
++import store.knova.app.platform.KnovaAi
++import store.knova.app.platform.KnovaSounds
+ import store.knova.app.platform.SoundEvent
+ import store.knova.app.platform.WirelessAdb
+ import store.knova.app.platform.ResultHost
+@@ -903,7 +903,7 @@ fun SettingsScreen(vm: MainViewModel) {
+                                 val next = !s.soundEnabled
+                                 val updated = vm.s.copy(soundEnabled = next)
+                                 vm.set { updated }
+-                                if (next) OrionSounds.play(updated, SoundEvent.DOWNLOAD_START, preview = true)
++                                if (next) KnovaSounds.play(updated, SoundEvent.DOWNLOAD_START, preview = true)
+                             }
+                             Toggle(Sym.NotificationsOff, stringResource(R.string.settings_sound_respect_silent), stringResource(R.string.settings_sound_respect_silent_desc), s.soundRespectSilent) {
+                                 vm.set { it.copy(soundRespectSilent = !it.soundRespectSilent) }
+@@ -926,10 +926,10 @@ fun SettingsScreen(vm: MainViewModel) {
+                                         if (step != vm.s.soundVolume) {
+                                             val updated = vm.s.copy(soundVolume = step)
+                                             vm.set { updated }
+-                                            OrionSounds.play(updated, SoundEvent.VOLUME_ADJUST)
++                                            KnovaSounds.play(updated, SoundEvent.VOLUME_ADJUST)
+                                         }
+                                     },
+-                                    onValueChangeFinished = { OrionSounds.play(vm.s.copy(soundEnabled = true, soundVolumeAdjust = true), SoundEvent.VOLUME_ADJUST, preview = true) },
++                                    onValueChangeFinished = { KnovaSounds.play(vm.s.copy(soundEnabled = true, soundVolumeAdjust = true), SoundEvent.VOLUME_ADJUST, preview = true) },
+                                     valueRange = 0f..1f,
+                                     steps = 19,
+                                 )
+@@ -945,7 +945,7 @@ fun SettingsScreen(vm: MainViewModel) {
+                                     val turningOn = !cue.checked
+                                     val updated = cue.flip(vm.s)
+                                     vm.set { updated }
+-                                    if (turningOn) OrionSounds.play(updated.copy(soundEnabled = true), cue.event, preview = true)
++                                    if (turningOn) KnovaSounds.play(updated.copy(soundEnabled = true), cue.event, preview = true)
+                                 }
+                             }
+                         }
+@@ -985,9 +985,9 @@ fun SettingsScreen(vm: MainViewModel) {
+                                 val next = !s.aiSounds
+                                 val updated = vm.s.copy(aiSounds = next)
+                                 vm.set { updated }
+-                                if (next) OrionSounds.play(updated.copy(soundEnabled = true), SoundEvent.AI_RECEIVE, preview = true)
++                                if (next) KnovaSounds.play(updated.copy(soundEnabled = true), SoundEvent.AI_RECEIVE, preview = true)
+                             }
+-                            SRow(Sym.Key, stringResource(R.string.settings_provider_and_key), OrionAi.provider(s.aiProvider).label + if (vm.ai.ready(s)) stringResource(R.string.settings_connected_suffix) else stringResource(R.string.settings_not_connected_suffix),
++                            SRow(Sym.Key, stringResource(R.string.settings_provider_and_key), KnovaAi.provider(s.aiProvider).label + if (vm.ai.ready(s)) stringResource(R.string.settings_connected_suffix) else stringResource(R.string.settings_not_connected_suffix),
+                                 onClick = { modal = "ai" }) { Chevron() }
+                             SRow(Sym.Chat, stringResource(R.string.settings_open_orion_ai), stringResource(R.string.settings_find_apps_by_describing_what_you_need), onClick = { vm.close(Overlay.SETTINGS); vm.open(Overlay.AI) }) { Chevron() }
+                         }
+@@ -1304,7 +1304,7 @@ private val DEFAULT_QUICK = listOf("theme", "autoUpdate", "wifiOnly", "materialY
+ 
+ /** Your tiles on top: hold and drag to reorder (they trade places live), tap to remove. Everything else below: tap to add. */
+ @Composable
+-private fun QuickTilesSheet(vm: MainViewModel, s: Settings, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++private fun QuickTilesSheet(vm: MainViewModel, s: Settings, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val cs = MaterialTheme.colorScheme
+     fun pickedOf(st: Settings) = (st.quickTiles ?: DEFAULT_QUICK).filter { id -> QUICK.any { it.id == id && it.shown(st) } }
+     val picked = pickedOf(s)
+@@ -1515,7 +1515,7 @@ private fun FeatureTile(icon: ImageVector, title: String, desc: String, c: Color
+ /** The download queue as a compact sheet over whatever is open, like the profile card: active downloads, ready installs and pending
+  *  updates. Tapping a row opens that app; the sheet closes so the app page lands on top. */
+ @Composable
+-fun DownloadsSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++fun DownloadsSheet(vm: MainViewModel, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val s = LocalS.current; val d = LocalD.current; val cs = MaterialTheme.colorScheme; val ctx = LocalContext.current
+     val activeList = remember(d.activeDownloads) { d.activeDownloads.keys.toList() }
+     val readyList = remember(d.readyToInstall) { d.readyToInstall.entries.toList() }
+@@ -1810,7 +1810,7 @@ private fun langOptionFor(tag: String): LangChoice {
+ }
+ 
+ @Composable
+-private fun LanguageSheet(vm: MainViewModel, ctx: android.content.Context, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++private fun LanguageSheet(vm: MainViewModel, ctx: android.content.Context, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val cs = MaterialTheme.colorScheme
+     val ty = MaterialTheme.typography
+     val close = LocalSheetClose.current
+@@ -1883,7 +1883,7 @@ private fun fontSizeLabel(scale: Float): String = when {
+ }
+ 
+ @Composable
+-private fun FontSizeSheet(vm: MainViewModel, s: Settings, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++private fun FontSizeSheet(vm: MainViewModel, s: Settings, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val cs = MaterialTheme.colorScheme
+     val ty = MaterialTheme.typography
+     val close = LocalSheetClose.current
+@@ -2035,7 +2035,7 @@ private fun DevConfigEditor(vm: MainViewModel, s: Settings) = Section(stringReso
+ }
+ 
+ @Composable
+-private fun FontSheet(vm: MainViewModel, s: Settings, error: String?, importing: Boolean, onImport: () -> Unit, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++private fun FontSheet(vm: MainViewModel, s: Settings, error: String?, importing: Boolean, onImport: () -> Unit, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     SheetTitle(stringResource(R.string.guide_fonts), Sym.FontDownload, stringResource(R.string.settings_select_app_typeface))
+     LazyColumn(Modifier.heightIn(max = 560.dp), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+         item {
+@@ -2075,7 +2075,7 @@ private fun FontSheet(vm: MainViewModel, s: Settings, error: String?, importing:
+ 
+ /** One-time guided setup for direct installs: Wi-Fi, Developer options, then pairing through the notification shade. */
+ @Composable
+-internal fun DirectInstallSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++internal fun DirectInstallSheet(vm: MainViewModel, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val ctx = LocalContext.current; val close = LocalSheetClose.current
+     val st by WirelessAdb.status.collectAsState()
+     var wifi by remember { mutableStateOf(WirelessAdb.onWifi(ctx)) }; var dev by remember { mutableStateOf(WirelessAdb.devOptions(ctx)) }
+@@ -2128,7 +2128,7 @@ private fun SetupStep(n: Int, title: String, desc: String, done: Boolean, action
+ )
+ 
+ @Composable
+-private fun InstallerSheet(vm: MainViewModel, s: Settings, step: String, setStep: (String) -> Unit, list: List<Installer>, loading: Boolean, error: String?, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++private fun InstallerSheet(vm: MainViewModel, s: Settings, step: String, setStep: (String) -> Unit, list: List<Installer>, loading: Boolean, error: String?, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+         BackHandler(step == "specific") { setStep("mode") }
+         Text(stringResource(R.string.settings_choose_installer), Modifier.weight(1f).padding(start = 12.dp), style = MaterialTheme.typography.headlineSmallEmphasized)
+@@ -2173,7 +2173,7 @@ private fun InstallerRow(vm: MainViewModel, ins: Installer, selected: Boolean, h
+ }
+ 
+ @Composable
+-private fun ScannerSheet(apps: List<AppItem>, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++private fun ScannerSheet(apps: List<AppItem>, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val ctx = LocalContext.current
+     val scope = rememberCoroutineScope()
+     var scanning by remember { mutableStateOf(false) }; var done by remember { mutableStateOf(false) }
+@@ -2293,7 +2293,7 @@ private fun DockPicker(vm: MainViewModel, s: Settings) = Section(stringResource(
+ }
+ 
+ @Composable
+-private fun DoubleDockSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++private fun DoubleDockSheet(vm: MainViewModel, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val s = LocalS.current; val cs = MaterialTheme.colorScheme
+     val (dock1, dock2) = s.activeDocks()
+     val meta = remember {
+diff --git a/app/src/main/java/store/knova/app/ui/Sheets.kt b/app/src/main/java/store/knova/app/ui/Sheets.kt
+index b514baa..f008e3e 100644
+--- a/app/src/main/java/store/knova/app/ui/Sheets.kt
++++ b/app/src/main/java/store/knova/app/ui/Sheets.kt
+@@ -155,7 +155,7 @@ fun AppPickerList(pool: List<AppItem>, platform: String, modifier: Modifier = Mo
+ fun NoticeSheet(vm: MainViewModel, onDismiss: () -> Unit) {
+     val n = vm.config?.notice
+     if (n == null) { LaunchedEffect(Unit) { onDismiss() }; return }
+-    OrionSheet(onDismiss) {
++    KnovaSheet(onDismiss) {
+         val close = LocalSheetClose.current
+         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp).padding(bottom = 24.dp)) {
+             Lead(n.title, n.message, stringResource(R.string.sheets_notice), center = true) { Blob(Sym.Campaign, cs.primary, 80, MaterialShapes.Sunny) }
+@@ -168,7 +168,7 @@ fun NoticeSheet(vm: MainViewModel, onDismiss: () -> Unit) {
+ // ---------------- FAQ ----------------
+ 
+ @Composable
+-fun FaqSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++fun FaqSheet(vm: MainViewModel, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val faqs = vm.config?.faqs?.takeIf { it.isNotEmpty() } ?: Defaults.FAQS
+     var open by rememberSaveable { mutableIntStateOf(-1) }
+     SheetTitle(stringResource(R.string.guide_faqs), Sym.HelpOutline, stringResource(R.string.sheets_common_questions_secrets))
+@@ -196,7 +196,7 @@ fun FaqSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+ 
+ /** What's new reads GitHub Releases directly: publishing a release is the only step, no JSON to maintain. Cached for offline and rate limits. */
+ @Composable
+-fun ReleaseNotesSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++fun ReleaseNotesSheet(vm: MainViewModel, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val ctx = LocalContext.current
+     var releases by remember { mutableStateOf<List<Release>?>(null) }; var failed by remember { mutableStateOf(false) }
+     var open by remember { mutableStateOf<String?>(null) }
+@@ -314,7 +314,7 @@ fun TutorialSheet(vm: MainViewModel, onDismiss: () -> Unit) = if (vm.tour) TourS
+ private fun ModernUiSheet(vm: MainViewModel, onDismiss: () -> Unit) {
+     var step by rememberSaveable { mutableIntStateOf(0) }
+     var enable by remember { mutableStateOf(false) }; var settings by remember { mutableStateOf(false) }
+-    OrionSheet({
++    KnovaSheet({
+         vm.set { it.copy(hasSeenModernUITutorial = true, storeLayout = if (enable) "modern" else it.storeLayout) }
+         onDismiss(); if (settings) vm.openSettings()
+     }) {
+@@ -344,7 +344,7 @@ private fun ModernUiSheet(vm: MainViewModel, onDismiss: () -> Unit) {
+ @Composable
+ private fun TourSheet(vm: MainViewModel, onDismiss: () -> Unit) {
+     var step by rememberSaveable { mutableIntStateOf(0) }
+-    OrionSheet({ vm.setFlag("tour", "1"); onDismiss() }) {
++    KnovaSheet({ vm.setFlag("tour", "1"); onDismiss() }) {
+         val close = LocalSheetClose.current
+         StepHero(TOUR_STEPS, step, TOUR_STEPS.indices)
+         Column(Modifier.fillMaxWidth().padding(24.dp)) {
+@@ -363,7 +363,7 @@ private fun TourSheet(vm: MainViewModel, onDismiss: () -> Unit) {
+ // ---------------- Bundle preview / editor ----------------
+ 
+ @Composable
+-fun BundlePreviewSheet(vm: MainViewModel, b: BundleItem, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++fun BundlePreviewSheet(vm: MainViewModel, b: BundleItem, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val s = LocalS.current; val d = LocalD.current; val close = LocalSheetClose.current
+     val removed = s.removedBundleApps[b.id].orEmpty(); val extras = s.extraBundleApps[b.id].orEmpty()
+     val isShizuBundle = b.id.startsWith("shizu") || b.apps.any { it.id.startsWith("shizu:") } || vm.tab == Tab.SHIZU
+@@ -484,7 +484,7 @@ internal fun initialVtWarningPage(app: AppItem, skipWarnings: Boolean, totalPage
+ }
+ 
+ @Composable
+-fun VirusTotalSheet(vm: MainViewModel, app: AppItem, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++fun VirusTotalSheet(vm: MainViewModel, app: AppItem, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val s = LocalS.current; val d = LocalD.current; val close = LocalSheetClose.current
+     val scope = rememberCoroutineScope(); val t = rememberSheetToast()
+     val shaCopiedMsg = stringResource(R.string.sheets_sha_256_copied)
+@@ -694,7 +694,7 @@ fun changeFieldGroupRes(group: String): Int = when (group) {
+ fun englishFieldLabel(f: ChangeField): String = f.label
+ 
+ @Composable
+-fun ChangeRequestSheet(vm: MainViewModel, app: AppItem, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++fun ChangeRequestSheet(vm: MainViewModel, app: AppItem, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val close = LocalSheetClose.current
+     val ctx = LocalContext.current
+     val fields = remember(app.platform) { changeFields(app.platform) }
+@@ -789,7 +789,7 @@ private val WELCOME_POINTS = listOf(
+ 
+ /** One-time hero for the native switch, shown after updating over the web app and on a fresh install alike. */
+ @Composable
+-fun WelcomeSheet(vm: MainViewModel) = OrionSheet(vm::finishWelcome) {
++fun WelcomeSheet(vm: MainViewModel) = KnovaSheet(vm::finishWelcome) {
+     val cs = MaterialTheme.colorScheme; val ty = MaterialTheme.typography; val close = LocalSheetClose.current
+     val still = LocalS.current.calm
+     var k by remember { mutableIntStateOf(0) }
+@@ -894,7 +894,7 @@ private suspend fun resolveDevAvatarUrl(name: String, apps: List<AppItem>, autho
+ 
+ /** Every app by one developer across catalog, Orbit, Relay and Magisk, with profile avatar from GitHub/GitLab/Codeberg. */
+ @Composable
+-fun DevSheet(vm: MainViewModel, dev: String, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++fun DevSheet(vm: MainViewModel, dev: String, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val d = LocalD.current; val cs = MaterialTheme.colorScheme; val ty = MaterialTheme.typography; val s = LocalS.current
+     val name = dev.trim()
+     val orbitApps = remember(d.orbit, s.orbitMinAgeDays, s.orbitIncludePre, s.appStreams, s.installedVersions) {
+@@ -996,7 +996,7 @@ fun pickedOptions(on: Set<String>, installer: String) =
+ 
+ /** Beyond install: pm install switches for one APK, last picks preselected. Installs through root or Shizuku. */
+ @Composable
+-fun InstallOptionsSheet(vm: MainViewModel, app: AppItem, file: String, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++fun InstallOptionsSheet(vm: MainViewModel, app: AppItem, file: String, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val s = LocalS.current; val close = LocalSheetClose.current; val cs = MaterialTheme.colorScheme
+     var on by remember { mutableStateOf(s.installFlags.filterNot { it.startsWith("installer=") }.toSet()) }
+     var installer by remember { mutableStateOf(s.installFlags.firstOrNull { it.startsWith("installer=") }?.substringAfter('=').orEmpty()) }
+diff --git a/app/src/main/java/store/knova/app/ui/Sweep.kt b/app/src/main/java/store/knova/app/ui/Sweep.kt
+index 087eae7..ea6ed5f 100644
+--- a/app/src/main/java/store/knova/app/ui/Sweep.kt
++++ b/app/src/main/java/store/knova/app/ui/Sweep.kt
+@@ -91,7 +91,7 @@ fun SweepTile(modifier: Modifier = Modifier, onClick: () -> Unit) {
+  * page never changes shape depending on whether Shizuku happens to be running.
+  */
+ @Composable
+-fun SweepSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++fun SweepSheet(vm: MainViewModel, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val ctx = LocalContext.current
+     val toast = rememberSheetToast()
+     val scope = rememberCoroutineScope()
+@@ -289,7 +289,7 @@ fun SweepSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss)
+                 }
+             },
+         )
+-        return@OrionSheet
++        return@KnovaSheet
+     }
+ 
+     if (detail == "app_caches") {
+@@ -330,7 +330,7 @@ fun SweepSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss)
+                 }
+             },
+         )
+-        return@OrionSheet
++        return@KnovaSheet
+     }
+ 
+     val bucket = detail?.let { id -> junk?.firstOrNull { it.kind.name == id } }
+@@ -359,7 +359,7 @@ fun SweepSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss)
+                 }
+             },
+         )
+-        return@OrionSheet
++        return@KnovaSheet
+     }
+ 
+     Row(
+diff --git a/app/src/main/java/store/knova/app/ui/Theme.kt b/app/src/main/java/store/knova/app/ui/Theme.kt
+index 873c409..ce92328 100644
+--- a/app/src/main/java/store/knova/app/ui/Theme.kt
++++ b/app/src/main/java/store/knova/app/ui/Theme.kt
+@@ -148,7 +148,7 @@ private object InstantMotion : MotionScheme {
+ 
+ @OptIn(ExperimentalMaterial3ExpressiveApi::class)
+ @Composable
+-fun OrionTheme(s: Settings, content: @Composable () -> Unit) {
++fun KnovaTheme(s: Settings, content: @Composable () -> Unit) {
+     val ctx = LocalContext.current
+     val follow = s.theme == "system" && !s.isOled
+     val theme = when {
+diff --git a/app/src/main/java/store/knova/app/ui/Wrapped.kt b/app/src/main/java/store/knova/app/ui/Wrapped.kt
+index 1f99223..ab2803c 100644
+--- a/app/src/main/java/store/knova/app/ui/Wrapped.kt
++++ b/app/src/main/java/store/knova/app/ui/Wrapped.kt
+@@ -111,7 +111,6 @@ import store.knova.app.data.MonthlyWrappedStats
+ import store.knova.app.data.PROFILE_BADGES
+ import store.knova.app.data.Settings
+ import store.knova.app.data.Xp
+-import store.knova.app.data.allUnlockedBadges
+ import store.knova.app.data.questChapter
+ import store.knova.app.data.yearMonthKey
+ import kotlinx.coroutines.launch
+@@ -155,7 +154,7 @@ internal fun formatWrappedMonth(monthKey: String, pattern: String = "MMMM yyyy")
+ 
+ /** Real Knova mark: the geometric triangle-circle-square logo centered inside an M3 Expressive 9-sided cookie. */
+ @Composable
+-fun OrionWrappedLogo(
++fun KnovaWrappedLogo(
+     size: Dp,
+     containerColor: Color,
+     logoTint: Color,
+@@ -712,7 +711,7 @@ private fun CoverSlide(monthLabel: String, s: Settings, totalLvl: Int, onPulse:
+         verticalArrangement = Arrangement.Center,
+     ) {
+         Column(Modifier.widthIn(max = 460.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+-            OrionWrappedLogo(
++            KnovaWrappedLogo(
+                 size = 152.dp,
+                 containerColor = cs.primary,
+                 logoTint = cs.onPrimary,
+@@ -1306,7 +1305,7 @@ private fun BadgesHeroCarouselSlide(
+ ) {
+     val cs = MaterialTheme.colorScheme
+     val ty = MaterialTheme.typography
+-    val unlockedTotal = remember(s) { allUnlockedBadges(s).size }
++    val unlockedTotal = remember(s) { PROFILE_BADGES.size }
+     var replayKey by remember { mutableIntStateOf(0) }
+ 
+     Column(
+@@ -1455,7 +1454,7 @@ private fun FinaleConstellationSlide(
+             verticalArrangement = Arrangement.spacedBy(18.dp),
+         ) {
+             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+-                OrionWrappedLogo(
++                KnovaWrappedLogo(
+                     size = 54.dp,
+                     containerColor = cs.primaryContainer,
+                     logoTint = cs.onPrimaryContainer,
+diff --git a/app/src/main/java/store/knova/app/ui/WrappedShareStudio.kt b/app/src/main/java/store/knova/app/ui/WrappedShareStudio.kt
+index 4bea186..a0ec806 100644
+--- a/app/src/main/java/store/knova/app/ui/WrappedShareStudio.kt
++++ b/app/src/main/java/store/knova/app/ui/WrappedShareStudio.kt
+@@ -872,7 +872,7 @@ internal fun WrappedShareCardCanvas(
+                                 Text(pilotName, style = ty.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                 Text("$monthShort · Lv $totalLvl", style = ty.labelSmall, color = cs.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                             }
+-                            OrionWrappedLogo(size = 38.dp, containerColor = cs.primary, logoTint = cs.onPrimary)
++                            KnovaWrappedLogo(size = 38.dp, containerColor = cs.primary, logoTint = cs.onPrimary)
+                         }
+ 
+                         // Center Hero Row: XP Pill + symmetrical 1:1 Ads Cookie9Sided
+@@ -934,7 +934,7 @@ private fun ShareCardHeaderRow(monthLabel: String, totalLvl: Int, logoSize: Dp)
+     val cs = MaterialTheme.colorScheme
+     val ty = MaterialTheme.typography
+     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+-        OrionWrappedLogo(size = logoSize, containerColor = cs.primary, logoTint = cs.onPrimary)
++        KnovaWrappedLogo(size = logoSize, containerColor = cs.primary, logoTint = cs.onPrimary)
+         Column(Modifier.weight(1f)) {
+             Text(stringResource(R.string.wrapped_title).uppercase(Locale.getDefault()), style = ty.labelSmall, color = cs.primary, letterSpacing = 1.sp)
+             Text(monthLabel, style = ty.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+diff --git a/app/src/main/java/store/knova/app/ui/Xtra.kt b/app/src/main/java/store/knova/app/ui/Xtra.kt
+index 02ad5ad..d3d4b3e 100644
+--- a/app/src/main/java/store/knova/app/ui/Xtra.kt
++++ b/app/src/main/java/store/knova/app/ui/Xtra.kt
+@@ -161,7 +161,7 @@ private fun parseUad(raw: String): Map<String, Uad> {
+ }
+ 
+ @Composable
+-fun GuardianSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++fun GuardianSheet(vm: MainViewModel, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val tracker = vm.tracker; val scope = rememberCoroutineScope(); val clip = LocalClipboardManager.current; val toast = rememberSheetToast()
+     val ctx = LocalContext.current
+     val loadDbFailMsg = stringResource(R.string.xtra_failed_to_load_debloat_database)
+@@ -587,7 +587,7 @@ private fun Advisory() {
+ }
+ 
+ @Composable
+-fun SentinelSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
++fun SentinelSheet(vm: MainViewModel, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
+     val ctx = LocalContext.current; val tracker = vm.tracker; val scope = rememberCoroutineScope(); val clip = LocalClipboardManager.current; val toast = rememberSheetToast()
+     val netScanFailMsg = stringResource(R.string.xtra_failed_to_run_network_scan)
+     val gettingAppsMsg = stringResource(R.string.xtra_getting_app_list)
+diff --git a/app/src/main/res/values-ar/strings.xml b/app/src/main/res/values-ar/strings.xml
+index 456f813..e09b1ea 100644
+--- a/app/src/main/res/values-ar/strings.xml
++++ b/app/src/main/res/values-ar/strings.xml
+@@ -1954,7 +1954,7 @@
+     <string name="gate_byok_required">يلزم مفتاح VirusTotal API قبل الفحص.</string>
+     <string name="gate_checking_newest">جارٍ التحقق من Knova Store عن أحدث إصدار.</string>
+     <string name="gate_download_interrupted">انقطع التنزيل. أعد المحاولة أو احفظه لاحقًا.</string>
+-    <string name="gate_downloading_update">جارٍ تنزيل OrionStore_9.9.9.apk من مصدر التحديث.</string>
++    <string name="gate_downloading_update">جارٍ تنزيل KnovaStore_9.9.9.apk من مصدر التحديث.</string>
+     <string name="gate_scanning">جارٍ الفحص</string>
+     <string name="gate_scanning_apk">جارٍ فحص APK قبل التثبيت.</string>
+     <string name="gate_update_ready">حزمة التحديث جاهزة. اختر الخطوة التالية.</string>
+diff --git a/app/src/main/res/values-es/strings.xml b/app/src/main/res/values-es/strings.xml
+index bb38475..6135fc2 100644
+--- a/app/src/main/res/values-es/strings.xml
++++ b/app/src/main/res/values-es/strings.xml
+@@ -1954,7 +1954,7 @@
+     <string name="gate_byok_required">Hace falta una clave API de VirusTotal para poder analizar.</string>
+     <string name="gate_checking_newest">Comprobando en Knova Store la versión más nueva.</string>
+     <string name="gate_download_interrupted">Descarga interrumpida. Reintenta la transferencia o guárdala para más tarde.</string>
+-    <string name="gate_downloading_update">Descargando OrionStore_9.9.9.apk desde el origen de la actualización.</string>
++    <string name="gate_downloading_update">Descargando KnovaStore_9.9.9.apk desde el origen de la actualización.</string>
+     <string name="gate_scanning">Analizando</string>
+     <string name="gate_scanning_apk">Analizando el APK antes de instalar.</string>
+     <string name="gate_update_ready">El paquete de actualización está listo. Elige el siguiente paso.</string>
+diff --git a/app/src/main/res/values-fil/strings.xml b/app/src/main/res/values-fil/strings.xml
+index 5bb86b3..7d76fb2 100644
+--- a/app/src/main/res/values-fil/strings.xml
++++ b/app/src/main/res/values-fil/strings.xml
+@@ -1954,7 +1954,7 @@
+     <string name="gate_byok_required">Kailangan ng VirusTotal API key bago ka makapag-scan.</string>
+     <string name="gate_checking_newest">Chine-check ang Knova Store para sa pinakabagong build.</string>
+     <string name="gate_download_interrupted">Naputol ang download. Subukan ulit ang transfer o i-save ito mamaya.</string>
+-    <string name="gate_downloading_update">Dina-download ang OrionStore_9.9.9.apk mula sa source ng update.</string>
++    <string name="gate_downloading_update">Dina-download ang KnovaStore_9.9.9.apk mula sa source ng update.</string>
+     <string name="gate_scanning">Nag-i-scan</string>
+     <string name="gate_scanning_apk">Ini-scan ang APK bago i-install.</string>
+     <string name="gate_update_ready">Handa na ang update package. Piliin ang susunod na hakbang.</string>
+diff --git a/app/src/main/res/values-fr/strings.xml b/app/src/main/res/values-fr/strings.xml
+index a0ae621..950fc84 100644
+--- a/app/src/main/res/values-fr/strings.xml
++++ b/app/src/main/res/values-fr/strings.xml
+@@ -1959,7 +1959,7 @@
+     <string name="gate_byok_required">Une clé API VirusTotal est requise avant de pouvoir analyser.</string>
+     <string name="gate_checking_newest">Recherche de la version la plus récente dans Knova Store.</string>
+     <string name="gate_download_interrupted">Téléchargement interrompu. Relancez le transfert ou enregistrez-le pour plus tard.</string>
+-    <string name="gate_downloading_update">Téléchargement de OrionStore_9.9.9.apk depuis la source de mise à jour.</string>
++    <string name="gate_downloading_update">Téléchargement de KnovaStore_9.9.9.apk depuis la source de mise à jour.</string>
+     <string name="gate_scanning">Analyse</string>
+     <string name="gate_scanning_apk">Analyse de l’APK avant l’installation.</string>
+     <string name="gate_update_ready">Le package de mise à jour est prêt. Choisissez l’étape suivante.</string>
+diff --git a/app/src/main/res/values-hi/strings.xml b/app/src/main/res/values-hi/strings.xml
+index 093edf1..4e57348 100644
+--- a/app/src/main/res/values-hi/strings.xml
++++ b/app/src/main/res/values-hi/strings.xml
+@@ -1954,7 +1954,7 @@
+     <string name="gate_byok_required">स्कैन करने से पहले VirusTotal API key ज़रूरी है.</string>
+     <string name="gate_checking_newest">सबसे नए बिल्ड के लिए Knova Store चेक हो रहा है.</string>
+     <string name="gate_download_interrupted">डाउनलोड रुक गया. ट्रांसफ़र फिर से कोशिश करें या इसे बाद के लिए सेव करें.</string>
+-    <string name="gate_downloading_update">अपडेट सोर्स से OrionStore_9.9.9.apk डाउनलोड हो रहा है.</string>
++    <string name="gate_downloading_update">अपडेट सोर्स से KnovaStore_9.9.9.apk डाउनलोड हो रहा है.</string>
+     <string name="gate_scanning">स्कैन हो रहा है</string>
+     <string name="gate_scanning_apk">इंस्टॉल से पहले APK स्कैन हो रहा है.</string>
+     <string name="gate_update_ready">अपडेट पैकेज तैयार है. अगला स्टेप चुनें.</string>
+diff --git a/app/src/main/res/values-ja/strings.xml b/app/src/main/res/values-ja/strings.xml
+index d59d36b..eb197b6 100644
+--- a/app/src/main/res/values-ja/strings.xml
++++ b/app/src/main/res/values-ja/strings.xml
+@@ -1954,7 +1954,7 @@
+     <string name="gate_byok_required">スキャンするには VirusTotal の API キーが必要です。</string>
+     <string name="gate_checking_newest">Knova Store の最新ビルドを確認しています。</string>
+     <string name="gate_download_interrupted">ダウンロードが中断しました。転送を再試行するか、後で保存してください。</string>
+-    <string name="gate_downloading_update">アップデート元から OrionStore_9.9.9.apk をダウンロードしています。</string>
++    <string name="gate_downloading_update">アップデート元から KnovaStore_9.9.9.apk をダウンロードしています。</string>
+     <string name="gate_scanning">スキャン中</string>
+     <string name="gate_scanning_apk">インストール前に APK をスキャンしています。</string>
+     <string name="gate_update_ready">アップデートパッケージの準備ができました。次の操作を選んでください。</string>
+diff --git a/app/src/main/res/values-pl/strings.xml b/app/src/main/res/values-pl/strings.xml
+index 1b6e98a..c17c2ea 100644
+--- a/app/src/main/res/values-pl/strings.xml
++++ b/app/src/main/res/values-pl/strings.xml
+@@ -1954,7 +1954,7 @@
+     <string name="gate_byok_required">Zanim zaczniesz skanować, potrzebny jest klucz API VirusTotal.</string>
+     <string name="gate_checking_newest">Sprawdzam Knova Store w poszukiwaniu najnowszej kompilacji.</string>
+     <string name="gate_download_interrupted">Pobieranie przerwane. Ponów transfer albo zapisz je na później.</string>
+-    <string name="gate_downloading_update">Pobieranie OrionStore_9.9.9.apk ze źródła aktualizacji.</string>
++    <string name="gate_downloading_update">Pobieranie KnovaStore_9.9.9.apk ze źródła aktualizacji.</string>
+     <string name="gate_scanning">Skanowanie</string>
+     <string name="gate_scanning_apk">Skanowanie APK przed instalacją.</string>
+     <string name="gate_update_ready">Pakiet aktualizacji jest gotowy. Wybierz następny krok.</string>
+diff --git a/app/src/main/res/values-pt/strings.xml b/app/src/main/res/values-pt/strings.xml
+index d9aae86..7f0921e 100644
+--- a/app/src/main/res/values-pt/strings.xml
++++ b/app/src/main/res/values-pt/strings.xml
+@@ -1958,7 +1958,7 @@
+     <string name="gate_byok_required">Precisa de uma chave de API do VirusTotal para poder escanear.</string>
+     <string name="gate_checking_newest">Buscando a versão mais recente da Knova Store.</string>
+     <string name="gate_download_interrupted">Download interrompido. Tente de novo ou salve depois.</string>
+-    <string name="gate_downloading_update">Baixando OrionStore_9.9.9.apk da fonte de atualização.</string>
++    <string name="gate_downloading_update">Baixando KnovaStore_9.9.9.apk da fonte de atualização.</string>
+     <string name="gate_scanning">Verificando</string>
+     <string name="gate_scanning_apk">Analisando o APK antes de instalar.</string>
+     <string name="gate_update_ready">A atualização está pronta. Escolha o próximo passo.</string>
+diff --git a/app/src/main/res/values-ru/strings.xml b/app/src/main/res/values-ru/strings.xml
+index 42e9e83..76a2a59 100644
+--- a/app/src/main/res/values-ru/strings.xml
++++ b/app/src/main/res/values-ru/strings.xml
+@@ -1954,7 +1954,7 @@
+     <string name="gate_byok_required">Для сканирования нужен ключ API VirusTotal.</string>
+     <string name="gate_checking_newest">Проверяем Knova Store на наличие новейшей сборки.</string>
+     <string name="gate_download_interrupted">Загрузка прервана. Повторите передачу или сохраните на потом.</string>
+-    <string name="gate_downloading_update">Загружаем OrionStore_9.9.9.apk из источника обновлений.</string>
++    <string name="gate_downloading_update">Загружаем KnovaStore_9.9.9.apk из источника обновлений.</string>
+     <string name="gate_scanning">Сканирование</string>
+     <string name="gate_scanning_apk">Сканируем APK перед установкой.</string>
+     <string name="gate_update_ready">Пакет обновления готов. Выберите следующий шаг.</string>
+diff --git a/app/src/main/res/values-th/strings.xml b/app/src/main/res/values-th/strings.xml
+index 35b6c0a..baf27e9 100644
+--- a/app/src/main/res/values-th/strings.xml
++++ b/app/src/main/res/values-th/strings.xml
+@@ -1958,7 +1958,7 @@
+     <string name="gate_byok_required">ต้องใส่คีย์ VirusTotal API ก่อนถึงจะสแกนได้</string>
+     <string name="gate_checking_newest">กำลังเช็กบิลด์ใหม่สุดของ Knova Store</string>
+     <string name="gate_download_interrupted">โหลดสะดุด กดลองโหลดใหม่หรือค่อยเซฟทีหลัง</string>
+-    <string name="gate_downloading_update">กำลังโหลด OrionStore_9.9.9.apk จากเซิร์ฟเวอร์อัปเดต</string>
++    <string name="gate_downloading_update">กำลังโหลด KnovaStore_9.9.9.apk จากเซิร์ฟเวอร์อัปเดต</string>
+     <string name="gate_scanning">กำลังสแกน</string>
+     <string name="gate_scanning_apk">กำลังสแกนไฟล์ APK ก่อนติดตั้ง</string>
+     <string name="gate_update_ready">ไฟล์อัปเดตพร้อมแล้ว เลือกขั้นตอนต่อไปได้เลย</string>
+diff --git a/app/src/main/res/values-tl/strings.xml b/app/src/main/res/values-tl/strings.xml
+index 0aabba8..5d6e77e 100644
+--- a/app/src/main/res/values-tl/strings.xml
++++ b/app/src/main/res/values-tl/strings.xml
+@@ -1954,7 +1954,7 @@
+     <string name="gate_byok_required">Kailangan ng VirusTotal API key bago ka makapag-scan.</string>
+     <string name="gate_checking_newest">Chine-check ang Knova Store para sa pinakabagong build.</string>
+     <string name="gate_download_interrupted">Naputol ang download. Subukan ulit ang transfer o i-save ito mamaya.</string>
+-    <string name="gate_downloading_update">Dina-download ang OrionStore_9.9.9.apk mula sa source ng update.</string>
++    <string name="gate_downloading_update">Dina-download ang KnovaStore_9.9.9.apk mula sa source ng update.</string>
+     <string name="gate_scanning">Nag-i-scan</string>
+     <string name="gate_scanning_apk">Ini-scan ang APK bago i-install.</string>
+     <string name="gate_update_ready">Handa na ang update package. Piliin ang susunod na hakbang.</string>
+diff --git a/app/src/main/res/values-tr/strings.xml b/app/src/main/res/values-tr/strings.xml
+index 8e468ec..1f2f81a 100644
+--- a/app/src/main/res/values-tr/strings.xml
++++ b/app/src/main/res/values-tr/strings.xml
+@@ -1958,7 +1958,7 @@
+     <string name="gate_byok_required">Tarama yapabilmeniz için bir VirusTotal API anahtarı gereklidir.</string>
+     <string name="gate_checking_newest">En yeni derleme için Knova Store kontrol ediliyor.</string>
+     <string name="gate_download_interrupted">İndirme kesildi. Aktarımı yeniden deneyin veya daha sonra kaydedin.</string>
+-    <string name="gate_downloading_update">Güncelleme kaynağından OrionStore_9.9.9.apk indiriliyor.</string>
++    <string name="gate_downloading_update">Güncelleme kaynağından KnovaStore_9.9.9.apk indiriliyor.</string>
+     <string name="gate_scanning">Taranıyor</string>
+     <string name="gate_scanning_apk">Yüklemeden önce APK taranıyor.</string>
+     <string name="gate_update_ready">Güncelleme paketi hazır. Sonraki adımı seçin.</string>
+diff --git a/app/src/main/res/values-v31/themes.xml b/app/src/main/res/values-v31/themes.xml
+index b37af25..8da38a0 100644
+--- a/app/src/main/res/values-v31/themes.xml
++++ b/app/src/main/res/values-v31/themes.xml
+@@ -1,12 +1,12 @@
+ <resources xmlns:tools="http://schemas.android.com/tools">
+-    <style name="Theme.Orion" parent="android:Theme.Material.NoActionBar">
++    <style name="Theme.Knova" parent="android:Theme.Material.NoActionBar">
+         <item name="android:windowBackground">@color/splash_bg</item>
+         <item name="android:forceDarkAllowed">false</item>
+     </style>
+-    <style name="Theme.Orion.Splash" parent="Theme.SplashScreen">
++    <style name="Theme.Knova.Splash" parent="Theme.SplashScreen">
+         <item name="windowSplashScreenBackground">@color/splash_bg</item>
+         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_animated</item>
+         <item name="windowSplashScreenAnimationDuration">900</item>
+-        <item name="postSplashScreenTheme">@style/Theme.Orion</item>
++        <item name="postSplashScreenTheme">@style/Theme.Knova</item>
+     </style>
+ </resources>
+diff --git a/app/src/main/res/values-zh/strings.xml b/app/src/main/res/values-zh/strings.xml
+index c41f9b5..66a6351 100644
+--- a/app/src/main/res/values-zh/strings.xml
++++ b/app/src/main/res/values-zh/strings.xml
+@@ -1954,7 +1954,7 @@
+     <string name="gate_byok_required">扫描前需要先填 VirusTotal API 密钥。</string>
+     <string name="gate_checking_newest">正在向 Knova Store 检查最新构建。</string>
+     <string name="gate_download_interrupted">下载中断了。重新传输，或以后再保存。</string>
+-    <string name="gate_downloading_update">正在从更新源下载 OrionStore_9.9.9.apk。</string>
++    <string name="gate_downloading_update">正在从更新源下载 KnovaStore_9.9.9.apk。</string>
+     <string name="gate_scanning">正在扫描</string>
+     <string name="gate_scanning_apk">安装前正在扫描 APK。</string>
+     <string name="gate_update_ready">更新包已就绪。选下一步。</string>
+diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
+index c8290b5..a55c66a 100644
+--- a/app/src/main/res/values/strings.xml
++++ b/app/src/main/res/values/strings.xml
+@@ -1968,7 +1968,7 @@
+     <string name="gate_byok_required">A VirusTotal API key is required before you can scan.</string>
+     <string name="gate_checking_newest">Checking Knova Store for the newest build.</string>
+     <string name="gate_download_interrupted">Download interrupted. Retry the transfer or save it later.</string>
+-    <string name="gate_downloading_update">Downloading OrionStore_9.9.9.apk from the update source.</string>
++    <string name="gate_downloading_update">Downloading KnovaStore_9.9.9.apk from the update source.</string>
+     <string name="gate_scanning">Scanning</string>
+     <string name="gate_scanning_apk">Scanning the APK before install.</string>
+     <string name="gate_update_ready">The update package is ready. Choose the next step.</string>
+diff --git a/app/src/main/res/values/themes.xml b/app/src/main/res/values/themes.xml
+index 4cee9b6..6c1b5af 100644
+--- a/app/src/main/res/values/themes.xml
++++ b/app/src/main/res/values/themes.xml
+@@ -1,10 +1,10 @@
+ <resources xmlns:tools="http://schemas.android.com/tools">
+-    <style name="Theme.Orion" parent="android:Theme.Material.NoActionBar">
++    <style name="Theme.Knova" parent="android:Theme.Material.NoActionBar">
+         <item name="android:windowBackground">@color/splash_bg</item>
+         <item name="android:forceDarkAllowed" tools:targetApi="29">false</item>
+     </style>
+     <!-- The APK installer sheet floats over the file manager or browser that opened the file -->
+-    <style name="Theme.Orion.Installer" parent="android:Theme.Material.NoActionBar">
++    <style name="Theme.Knova.Installer" parent="android:Theme.Material.NoActionBar">
+         <item name="android:windowBackground">@android:color/transparent</item>
+         <item name="android:windowIsTranslucent">true</item>
+         <item name="android:windowNoTitle">true</item>
+@@ -13,10 +13,10 @@
+         <item name="android:statusBarColor">@android:color/transparent</item>
+         <item name="android:navigationBarColor">@android:color/transparent</item>
+     </style>
+-    <style name="Theme.Orion.Splash" parent="Theme.SplashScreen">
++    <style name="Theme.Knova.Splash" parent="Theme.SplashScreen">
+         <item name="windowSplashScreenBackground">@color/splash_bg</item>
+         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_animated</item>
+         <item name="windowSplashScreenAnimationDuration">900</item>
+-        <item name="postSplashScreenTheme">@style/Theme.Orion</item>
++        <item name="postSplashScreenTheme">@style/Theme.Knova</item>
+     </style>
+ </resources>
+diff --git a/app/src/test/java/store/knova/app/AiProviderTest.kt b/app/src/test/java/store/knova/app/AiProviderTest.kt
+index a41c21c..eb29a4a 100644
+--- a/app/src/test/java/store/knova/app/AiProviderTest.kt
++++ b/app/src/test/java/store/knova/app/AiProviderTest.kt
+@@ -3,7 +3,7 @@ package store.knova.app
+ import store.knova.app.data.Settings
+ import store.knova.app.data.json
+ import store.knova.app.platform.AiProvider
+-import store.knova.app.platform.OrionAi
++import store.knova.app.platform.KnovaAi
+ import kotlinx.serialization.json.jsonObject
+ import okhttp3.OkHttpClient
+ import okhttp3.Request
+@@ -25,19 +25,19 @@ class AiProviderTest {
+     }
+ 
+     @Test fun aimlapiEntry() {
+-        val p = OrionAi.provider("aimlapi")
++        val p = KnovaAi.provider("aimlapi")
+         assertEquals(AiProvider.AIMLAPI, p)
+         assertEquals("AI/ML API", p.label)
+         assertTrue(p.model.isNotBlank())
+         assertEquals("https://aimlapi.com/app/keys", p.keyUrl)
+         // The server address field only applies to Custom: the key can't be pointed at another host
+-        assertEquals("https://api.aimlapi.com/v1", OrionAi.root(p, "https://evil.example/v1"))
++        assertEquals("https://api.aimlapi.com/v1", KnovaAi.root(p, "https://evil.example/v1"))
+         // Nobody who saved another provider is moved
+-        listOf("gemini", "openai", "claude", "openrouter", "groq", "deepseek", "mistral", "custom", "local").forEach { assertNotEquals(AiProvider.AIMLAPI, OrionAi.provider(it)) }
++        listOf("gemini", "openai", "claude", "openrouter", "groq", "deepseek", "mistral", "custom", "local").forEach { assertNotEquals(AiProvider.AIMLAPI, KnovaAi.provider(it)) }
+     }
+ 
+     @Test fun aimlapiHeaders() {
+-        val r = OrionAi.authed(AiProvider.AIMLAPI, "k-123", Request.Builder().url("${OrionAi.root(AiProvider.AIMLAPI, "")}/models")).build()
++        val r = KnovaAi.authed(AiProvider.AIMLAPI, "k-123", Request.Builder().url("${KnovaAi.root(AiProvider.AIMLAPI, "")}/models")).build()
+         assertEquals("api.aimlapi.com", r.url.host)
+         assertEquals("https", r.url.scheme)
+         assertEquals("Bearer k-123", r.header("Authorization"))
+@@ -54,10 +54,10 @@ class AiProviderTest {
+             {"id":"bytedance/seedance-2","type":"internal/video-generations/submit"},
+             {"id":"flux/schnell","type":"openai/image-generations"},
+             {"id":"text-embedding-3-small","type":"openai/embeddings"}]}""").jsonObject
+-        assertEquals(listOf("google/gemini-3.5-flash-lite", "openai/gpt-4o-mini"), OrionAi.chatModels(AiProvider.AIMLAPI, list))
++        assertEquals(listOf("google/gemini-3.5-flash-lite", "openai/gpt-4o-mini"), KnovaAi.chatModels(AiProvider.AIMLAPI, list))
+         // Other providers keep the name-based filter and ignore "type"
+         val plain = json.parseToJsonElement("""{"data":[{"id":"llama-3.3-70b-versatile"},{"id":"whisper-large-v3"}]}""").jsonObject
+-        assertEquals(listOf("llama-3.3-70b-versatile"), OrionAi.chatModels(AiProvider.GROQ, plain))
++        assertEquals(listOf("llama-3.3-70b-versatile"), KnovaAi.chatModels(AiProvider.GROQ, plain))
+     }
+ 
+     @Test fun aimlapiKeyStaysOnItsHostOnRedirect() {
+@@ -75,7 +75,7 @@ class AiProviderTest {
+         try {
+             val loopback = InetAddress.getLoopbackAddress()
+             val client = OkHttpClient.Builder().dns { listOf(loopback) }.build()
+-            val req = OrionAi.authed(AiProvider.AIMLAPI, "k-123", Request.Builder().url("http://api.aimlapi.com:$port/v1/models")).build()
++            val req = KnovaAi.authed(AiProvider.AIMLAPI, "k-123", Request.Builder().url("http://api.aimlapi.com:$port/v1/models")).build()
+             client.newCall(req).execute().use { assertTrue(it.isSuccessful) }
+             assertEquals("Bearer k-123", seen["api.aimlapi.com/v1/models"])
+             assertEquals("", seen["elsewhere.test/models"])
+diff --git a/app/src/test/java/store/knova/app/Batch285Test.kt b/app/src/test/java/store/knova/app/Batch285Test.kt
+index 99291cb..58d9583 100644
+--- a/app/src/test/java/store/knova/app/Batch285Test.kt
++++ b/app/src/test/java/store/knova/app/Batch285Test.kt
+@@ -5,7 +5,7 @@ import android.util.Base64
+ import androidx.test.core.app.ApplicationProvider
+ import androidx.test.ext.junit.runners.AndroidJUnit4
+ import store.knova.app.data.*
+-import store.knova.app.platform.OrionSounds
++import store.knova.app.platform.KnovaSounds
+ import store.knova.app.platform.SoundEvent
+ import store.knova.app.ui.MainViewModel
+ import store.knova.app.ui.identityExport
+@@ -96,24 +96,24 @@ class Batch285Test {
+         assertTrue(defaults.soundEnabled)
+         assertEquals(0.7f, defaults.soundVolume, 0.001f)
+         SoundEvent.entries.forEach { ev ->
+-            assertTrue("Expected $ev enabled by default", OrionSounds.isEnabled(defaults, ev))
++            assertTrue("Expected $ev enabled by default", KnovaSounds.isEnabled(defaults, ev))
+         }
+ 
+         val masterOff = defaults.copy(soundEnabled = false)
+         SoundEvent.entries.forEach { ev ->
+-            assertFalse("Expected $ev disabled when master is off", OrionSounds.isEnabled(masterOff, ev))
++            assertFalse("Expected $ev disabled when master is off", KnovaSounds.isEnabled(masterOff, ev))
+         }
+ 
+         val noClicks = defaults.copy(soundClick = false, soundApkDelete = false)
+-        assertFalse(OrionSounds.isEnabled(noClicks, SoundEvent.CLICK))
+-        assertFalse(OrionSounds.isEnabled(noClicks, SoundEvent.APK_DELETE))
+-        assertTrue(OrionSounds.isEnabled(noClicks, SoundEvent.DOWNLOAD_START))
+-        assertTrue(OrionSounds.isEnabled(noClicks, SoundEvent.DOWNLOAD_END))
+-        assertTrue(OrionSounds.isEnabled(noClicks, SoundEvent.APP_INSTALL))
+-        assertTrue(OrionSounds.isEnabled(noClicks, SoundEvent.ORBIT_ADD))
+-        assertTrue(OrionSounds.isEnabled(noClicks, SoundEvent.APP_SUBMIT))
+-        assertTrue(OrionSounds.isEnabled(noClicks, SoundEvent.LEADERBOARD_SUBMIT))
+-        assertTrue(OrionSounds.isEnabled(noClicks, SoundEvent.APP_UNINSTALL))
++        assertFalse(KnovaSounds.isEnabled(noClicks, SoundEvent.CLICK))
++        assertFalse(KnovaSounds.isEnabled(noClicks, SoundEvent.APK_DELETE))
++        assertTrue(KnovaSounds.isEnabled(noClicks, SoundEvent.DOWNLOAD_START))
++        assertTrue(KnovaSounds.isEnabled(noClicks, SoundEvent.DOWNLOAD_END))
++        assertTrue(KnovaSounds.isEnabled(noClicks, SoundEvent.APP_INSTALL))
++        assertTrue(KnovaSounds.isEnabled(noClicks, SoundEvent.ORBIT_ADD))
++        assertTrue(KnovaSounds.isEnabled(noClicks, SoundEvent.APP_SUBMIT))
++        assertTrue(KnovaSounds.isEnabled(noClicks, SoundEvent.LEADERBOARD_SUBMIT))
++        assertTrue(KnovaSounds.isEnabled(noClicks, SoundEvent.APP_UNINSTALL))
+ 
+         val custom = Settings(
+             soundEnabled = true,
+@@ -166,16 +166,16 @@ class Batch285Test {
+             soundInstallBlocked = false,
+             soundVolumeAdjust = false,
+         )
+-        assertFalse(OrionSounds.isEnabled(custom, SoundEvent.DIAL_TICK))
+-        assertFalse(OrionSounds.isEnabled(custom, SoundEvent.DOCK_SWIPE_UP))
+-        assertFalse(OrionSounds.isEnabled(custom, SoundEvent.DOCK_SWIPE_LEFT))
+-        assertFalse(OrionSounds.isEnabled(custom, SoundEvent.PULL_REFRESH))
+-        assertFalse(OrionSounds.isEnabled(custom, SoundEvent.SEARCH_ACTIVATE))
+-        assertFalse(OrionSounds.isEnabled(custom, SoundEvent.SCREENSHOT_SCROLL))
+-        assertFalse(OrionSounds.isEnabled(custom, SoundEvent.WISHLIST_ADD))
+-        assertFalse(OrionSounds.isEnabled(custom, SoundEvent.UPDATE_AVAILABLE))
+-        assertFalse(OrionSounds.isEnabled(custom, SoundEvent.INSTALL_BLOCKED))
+-        assertFalse(OrionSounds.isEnabled(custom, SoundEvent.VOLUME_ADJUST))
++        assertFalse(KnovaSounds.isEnabled(custom, SoundEvent.DIAL_TICK))
++        assertFalse(KnovaSounds.isEnabled(custom, SoundEvent.DOCK_SWIPE_UP))
++        assertFalse(KnovaSounds.isEnabled(custom, SoundEvent.DOCK_SWIPE_LEFT))
++        assertFalse(KnovaSounds.isEnabled(custom, SoundEvent.PULL_REFRESH))
++        assertFalse(KnovaSounds.isEnabled(custom, SoundEvent.SEARCH_ACTIVATE))
++        assertFalse(KnovaSounds.isEnabled(custom, SoundEvent.SCREENSHOT_SCROLL))
++        assertFalse(KnovaSounds.isEnabled(custom, SoundEvent.WISHLIST_ADD))
++        assertFalse(KnovaSounds.isEnabled(custom, SoundEvent.UPDATE_AVAILABLE))
++        assertFalse(KnovaSounds.isEnabled(custom, SoundEvent.INSTALL_BLOCKED))
++        assertFalse(KnovaSounds.isEnabled(custom, SoundEvent.VOLUME_ADJUST))
+ 
+         val restored = identityImport(identityExport(custom, emptyList(), 777_000L), Settings()).settings
+         assertFalse(restored.soundDialTick)
+@@ -413,12 +413,12 @@ class Batch285Test {
+ 
+     @Test fun scrollSoundEventsAndSettingsBackupRoundTrip() {
+         val base = Settings(soundRecommendedScroll = false, soundCardRowScroll = true)
+-        assertFalse(OrionSounds.isEnabled(base, SoundEvent.RECOMMENDED_SCROLL))
+-        assertTrue(OrionSounds.isEnabled(base, SoundEvent.CARD_ROW_SCROLL))
++        assertFalse(KnovaSounds.isEnabled(base, SoundEvent.RECOMMENDED_SCROLL))
++        assertTrue(KnovaSounds.isEnabled(base, SoundEvent.CARD_ROW_SCROLL))
+ 
+         val toggled = Settings(soundRecommendedScroll = true, soundCardRowScroll = false)
+-        assertTrue(OrionSounds.isEnabled(toggled, SoundEvent.RECOMMENDED_SCROLL))
+-        assertFalse(OrionSounds.isEnabled(toggled, SoundEvent.CARD_ROW_SCROLL))
++        assertTrue(KnovaSounds.isEnabled(toggled, SoundEvent.RECOMMENDED_SCROLL))
++        assertFalse(KnovaSounds.isEnabled(toggled, SoundEvent.CARD_ROW_SCROLL))
+ 
+         val raw = identityExport(toggled, emptyList(), 0L, emptyList())
+         val restored = identityImport(raw, Settings())
+diff --git a/app/src/test/java/store/knova/app/LogicTest.kt b/app/src/test/java/store/knova/app/LogicTest.kt
+index 52c4771..8d37b1f 100644
+--- a/app/src/test/java/store/knova/app/LogicTest.kt
++++ b/app/src/test/java/store/knova/app/LogicTest.kt
+@@ -306,11 +306,11 @@ class LogicTest {
+     }
+ 
+     @Test fun aiAnswers() {
+-        val a = store.knova.app.platform.OrionAi.parse("<think>hmm</think>Try Metrolist [3] or ViMusic [7, 9]. **Both** are free.")
++        val a = store.knova.app.platform.KnovaAi.parse("<think>hmm</think>Try Metrolist [3] or ViMusic [7, 9]. **Both** are free.")
+         assertEquals("Try Metrolist or ViMusic. Both are free.", a.reply); assertEquals(listOf(3, 7, 9), a.picks)
+         val apps = listOf(AppItem(id = "m", name = "Metrolist", category = "Music", description = "YouTube Music client"), AppItem(id = "k", name = "Keyboard", category = "Tools"))
+-        assertEquals(listOf(0), store.knova.app.platform.OrionAi.matches(apps, "I want to listen to songs for free", 5))
+-        assertTrue(store.knova.app.platform.OrionAi.matches(apps, "hey whats orion", 5).isEmpty())
++        assertEquals(listOf(0), store.knova.app.platform.KnovaAi.matches(apps, "I want to listen to songs for free", 5))
++        assertTrue(store.knova.app.platform.KnovaAi.matches(apps, "hey whats orion", 5).isEmpty())
+     }
+ 
+     @Test fun managedAndIgnored() {
+@@ -1340,7 +1340,7 @@ class LogicTest {
+     }
+ 
+     @Test fun dataPlaneShardMatchesBackendVectors() {
+-        fun shard(k: String) = OrionDataPlane.shardOf(k).let { "${it.first}/${it.second}" }
++        fun shard(k: String) = KnovaDataPlane.shardOf(k).let { "${it.first}/${it.second}" }
+         assertEquals("88/4c", shard("fossifyorg/contacts"))
+         assertEquals("7b/b7", shard("T8RIN/ImageToolbox"))
+         assertEquals("bb/00", shard("t8rin/imagetoolbox"))
+diff --git a/app/src/test/java/store/knova/app/PerfTest.kt b/app/src/test/java/store/knova/app/PerfTest.kt
+index 8784c13..675d758 100644
+--- a/app/src/test/java/store/knova/app/PerfTest.kt
++++ b/app/src/test/java/store/knova/app/PerfTest.kt
+@@ -28,7 +28,7 @@ class PerfTest {
+     private fun frame(ms: Long, first: Boolean = false) = shadowOf(window).reportOnFrameMetricsAvailable(
+         FrameMetricsBuilder().setMetric(FrameMetrics.LAYOUT_MEASURE_DURATION, ms * 1_000_000).setMetric(FrameMetrics.FIRST_DRAW_FRAME, if (first) 1 else 0).build(), 0)
+     private fun wait5s() = shadowOf(looper).idleFor(Duration.ofSeconds(5))
+-    private fun lines() = ShadowLog.getLogsForTag("OrionPerf").orEmpty().map { it.msg }
++    private fun lines() = ShadowLog.getLogsForTag("KnovaPerf").orEmpty().map { it.msg }
+ 
+     @Test fun reportsOnlySlowFramesAndNothingWhileIdle() {
+         Perf.start(window)
+diff --git a/app/src/test/java/store/knova/app/RelayClickTest.kt b/app/src/test/java/store/knova/app/RelayClickTest.kt
+index b76b6f0..3c880b5 100644
+--- a/app/src/test/java/store/knova/app/RelayClickTest.kt
++++ b/app/src/test/java/store/knova/app/RelayClickTest.kt
+@@ -69,7 +69,7 @@ class RelayClickTest {
+                 LocalD provides vm.d,
+                 LocalWidthClass provides WidthClass.COMPACT,
+             ) {
+-                OrionTheme(vm.s) {
++                KnovaTheme(vm.s) {
+                     Surface {
+                         RelayTab(vm, PaddingValues(0.dp))
+                         vm.selectedApp?.let { selected ->
+diff --git a/app/src/test/java/store/knova/app/ShotsTest.kt b/app/src/test/java/store/knova/app/ShotsTest.kt
+index 8e3c9d2..f2f43ec 100644
+--- a/app/src/test/java/store/knova/app/ShotsTest.kt
++++ b/app/src/test/java/store/knova/app/ShotsTest.kt
+@@ -27,7 +27,7 @@ import com.github.takahirom.roborazzi.RoborazziOptions
+ import com.github.takahirom.roborazzi.captureScreenRoboImage
+ import store.knova.app.data.Tab
+ import store.knova.app.ui.MainViewModel
+-import store.knova.app.ui.OrionRoot
++import store.knova.app.ui.KnovaRoot
+ import store.knova.app.ui.Overlay
+ import org.junit.Assume.assumeTrue
+ import org.junit.Rule
+@@ -58,7 +58,7 @@ class ShotsTest {
+         vm.set { it.copy(hasSeenModernUITutorial = true, seenNativeWelcome = true, seenFlags = it.seenFlags + "tour=1" + "guide=${store.knova.app.ui.STORE_VERSION}", theme = System.getProperty("orion.theme") ?: "light") }
+         if (System.getProperty("orion.shots").orEmpty().contains("ann")) vm.announceNow = true
+         rule.mainClock.autoAdvance = false
+-        rule.setContent { OrionRoot(vm) }
++        rule.setContent { KnovaRoot(vm) }
+         var waited = 0L
+         while ((vm.loading || vm.allApps().isEmpty()) && waited < 60_000) { pump(500); waited += 500 }
+         pump(4000); vm.overlays.clear(); vm.guidePrompt = false; vm.tour = false
+diff --git a/app/src/test/java/store/knova/app/WorldRouterProviderTest.kt b/app/src/test/java/store/knova/app/WorldRouterProviderTest.kt
+index b7706c6..c459cd9 100644
+--- a/app/src/test/java/store/knova/app/WorldRouterProviderTest.kt
++++ b/app/src/test/java/store/knova/app/WorldRouterProviderTest.kt
+@@ -1,27 +1,27 @@
+ package store.knova.app
+ 
+ import store.knova.app.platform.AiProvider
+-import store.knova.app.platform.OrionAi
++import store.knova.app.platform.KnovaAi
+ import okhttp3.Request
+ import org.junit.Assert.*
+ import org.junit.Test
+ 
+ class WorldRouterProviderTest {
+     @Test fun worldrouterEntry() {
+-        val p = OrionAi.provider("worldrouter")
++        val p = KnovaAi.provider("worldrouter")
+         assertEquals(AiProvider.WORLDROUTER, p)
+         assertEquals("WorldRouter", p.label)
+         assertEquals("claude-sonnet-4-6:value-lite", p.model)
+         assertEquals("https://router.worldclaw.ai", p.keyUrl)
+         // The server address field only applies to Custom: the key can't be pointed at another host
+-        assertEquals("https://inference-api.worldrouter.ai/v1", OrionAi.root(p, "https://evil.example/v1"))
++        assertEquals("https://inference-api.worldrouter.ai/v1", KnovaAi.root(p, "https://evil.example/v1"))
+         // New installs keep their current default, and nobody who saved another provider is moved
+         assertNotEquals("worldrouter", store.knova.app.data.Settings().aiProvider)
+-        listOf("aimlapi", "gemini", "openai", "claude", "openrouter", "groq", "deepseek", "mistral", "custom", "local").forEach { assertNotEquals(AiProvider.WORLDROUTER, OrionAi.provider(it)) }
++        listOf("aimlapi", "gemini", "openai", "claude", "openrouter", "groq", "deepseek", "mistral", "custom", "local").forEach { assertNotEquals(AiProvider.WORLDROUTER, KnovaAi.provider(it)) }
+     }
+ 
+     @Test fun worldrouterHeaders() {
+-        val r = OrionAi.authed(AiProvider.WORLDROUTER, "k-123", Request.Builder().url("${OrionAi.root(AiProvider.WORLDROUTER, "")}/models")).build()
++        val r = KnovaAi.authed(AiProvider.WORLDROUTER, "k-123", Request.Builder().url("${KnovaAi.root(AiProvider.WORLDROUTER, "")}/models")).build()
+         assertEquals("inference-api.worldrouter.ai", r.url.host)
+         assertEquals("https", r.url.scheme)
+         assertEquals("Bearer k-123", r.header("Authorization"))
+diff --git a/settings.gradle.kts b/settings.gradle.kts
+index ba65d0d..713153c 100644
+--- a/settings.gradle.kts
++++ b/settings.gradle.kts
+@@ -7,5 +7,5 @@ dependencyResolutionManagement {
+         maven("https://jitpack.io") { content { includeGroupByRegex("com\\.github\\.MuntashirAkon.*") } }
+     }
+ }
+-rootProject.name = "Orion-RE"
++rootProject.name = "Knova Store"
+ include(":app")

@@ -76,11 +76,11 @@ private fun DinoWeb(web: MutableState<WebView?>, onStatus: (String) -> Unit, onS
                         type == "dino-game-over" -> cb.value.third(score.toLong())
                     }
                 }
-            }, "OrionDino")
+            }, "KnovaDino")
             webViewClient = object : WebViewClient() {
                 override fun onPageFinished(v: WebView, url: String?) = v.evaluateJavascript(
-                    "(function(){var l='';window.addEventListener('message',function(e){if(e.data&&e.data.type)OrionDino.post(e.data.type,e.data.score||0)});" +
-                        "setInterval(function(){var r=window.Runner&&Runner.instance_;if(!r)return;var s=r.crashed?'crashed':r.playing?'playing':'idle';if(s!==l){l=s;OrionDino.post('status:'+s,0)}},120)})()", null)
+                    "(function(){var l='';window.addEventListener('message',function(e){if(e.data&&e.data.type)KnovaDino.post(e.data.type,e.data.score||0)});" +
+                        "setInterval(function(){var r=window.Runner&&Runner.instance_;if(!r)return;var s=r.crashed?'crashed':r.playing?'playing':'idle';if(s!==l){l=s;KnovaDino.post('status:'+s,0)}},120)})()", null)
             }
             loadUrl("file:///android_asset/dino/game.html"); web.value = this
         }
@@ -88,7 +88,7 @@ private fun DinoWeb(web: MutableState<WebView?>, onStatus: (String) -> Unit, onS
 }
 
 @Composable
-fun DinoGameSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+fun DinoGameSheet(vm: MainViewModel, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val s = LocalS.current
     val web = remember { mutableStateOf<WebView?>(null) }
     var status by remember { mutableStateOf("idle") }; var score by remember { mutableLongStateOf(0) }

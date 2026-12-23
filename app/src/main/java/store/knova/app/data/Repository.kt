@@ -69,7 +69,7 @@ private object FallbackDns : Dns {
 
 object Net {
     @Volatile private var cacheDir: File? = null
-    /** Called from OrionApp before anything fetches, so the catalog client gets its disk cache. */
+    /** Called from KnovaApp before anything fetches, so the catalog client gets its disk cache. */
     fun init(ctx: Context) { cacheDir = File(ctx.cacheDir, "http") }
 
     /** Built on first use, not in [init]: constructing the client (and the TLS/DNS stack behind it) was part of the
@@ -246,7 +246,7 @@ class Repository(private val ctx: Context) {
     suspend fun releasesFor(repo: String): List<CatalogProcessor.Release> {
         val key = repo.trim().trim('/').lowercase()
         if (key.isEmpty()) return emptyList()
-        val (h1, h2) = OrionDataPlane.shardOf(key)
+        val (h1, h2) = KnovaDataPlane.shardOf(key)
         val url = Defaults.DATA_BASE + "releases/$h1/$h2.json"
         val epoch = bucketEpoch
         val cacheKey = "$epoch|$url"

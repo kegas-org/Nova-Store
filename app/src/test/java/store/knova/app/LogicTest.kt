@@ -306,11 +306,11 @@ class LogicTest {
     }
 
     @Test fun aiAnswers() {
-        val a = store.knova.app.platform.OrionAi.parse("<think>hmm</think>Try Metrolist [3] or ViMusic [7, 9]. **Both** are free.")
+        val a = store.knova.app.platform.KnovaAi.parse("<think>hmm</think>Try Metrolist [3] or ViMusic [7, 9]. **Both** are free.")
         assertEquals("Try Metrolist or ViMusic. Both are free.", a.reply); assertEquals(listOf(3, 7, 9), a.picks)
         val apps = listOf(AppItem(id = "m", name = "Metrolist", category = "Music", description = "YouTube Music client"), AppItem(id = "k", name = "Keyboard", category = "Tools"))
-        assertEquals(listOf(0), store.knova.app.platform.OrionAi.matches(apps, "I want to listen to songs for free", 5))
-        assertTrue(store.knova.app.platform.OrionAi.matches(apps, "hey whats orion", 5).isEmpty())
+        assertEquals(listOf(0), store.knova.app.platform.KnovaAi.matches(apps, "I want to listen to songs for free", 5))
+        assertTrue(store.knova.app.platform.KnovaAi.matches(apps, "hey whats orion", 5).isEmpty())
     }
 
     @Test fun managedAndIgnored() {
@@ -1340,7 +1340,7 @@ class LogicTest {
     }
 
     @Test fun dataPlaneShardMatchesBackendVectors() {
-        fun shard(k: String) = OrionDataPlane.shardOf(k).let { "${it.first}/${it.second}" }
+        fun shard(k: String) = KnovaDataPlane.shardOf(k).let { "${it.first}/${it.second}" }
         assertEquals("88/4c", shard("fossifyorg/contacts"))
         assertEquals("7b/b7", shard("T8RIN/ImageToolbox"))
         assertEquals("bb/00", shard("t8rin/imagetoolbox"))

@@ -78,7 +78,7 @@ import store.knova.app.Lang
 import store.knova.app.R
 import store.knova.app.ui.Blob
 import store.knova.app.ui.Blue
-import store.knova.app.ui.OrionTheme
+import store.knova.app.ui.KnovaTheme
 import store.knova.app.ui.Store
 import store.knova.app.ui.Sym
 import store.knova.app.ui.isLight
@@ -123,7 +123,7 @@ internal class CacheCleanerOverlay(private val service: AccessibilityService) {
             setViewTreeViewModelStoreOwner(treeOwner)
             setContent {
                 val settings by Store.settings.flow.collectAsState()
-                OrionTheme(settings) {
+                KnovaTheme(settings) {
                     AutoCleanWindowContent(
                         resCtx = resCtx,
                         appCtx = service.applicationContext,

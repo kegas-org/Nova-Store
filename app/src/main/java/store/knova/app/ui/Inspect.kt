@@ -79,7 +79,7 @@ private suspend fun fetchApk(ctx: Context, url: String, into: File, progress: (L
 /** Package inspector for any app in the catalog, before it is installed: frameworks, trackers, permissions, libraries,
  *  compatibility and signature, read on the phone. A build that is not on the phone yet is downloaded once and kept, so Install does not fetch it again. */
 @Composable
-fun InspectSheet(vm: MainViewModel, app: AppItem, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+fun InspectSheet(vm: MainViewModel, app: AppItem, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val ctx = LocalContext.current; val s = LocalS.current; val d = LocalD.current; val cs = MaterialTheme.colorScheme
     val key = InspectCache.key(app)
     val ready = remember(d.readyToInstall[app.id]) { d.readyToInstall[app.id]?.let { Downloads.file(it) } }

@@ -111,7 +111,6 @@ import store.knova.app.data.MonthlyWrappedStats
 import store.knova.app.data.PROFILE_BADGES
 import store.knova.app.data.Settings
 import store.knova.app.data.Xp
-import store.knova.app.data.allUnlockedBadges
 import store.knova.app.data.questChapter
 import store.knova.app.data.yearMonthKey
 import kotlinx.coroutines.launch
@@ -155,7 +154,7 @@ internal fun formatWrappedMonth(monthKey: String, pattern: String = "MMMM yyyy")
 
 /** Real Knova mark: the geometric triangle-circle-square logo centered inside an M3 Expressive 9-sided cookie. */
 @Composable
-fun OrionWrappedLogo(
+fun KnovaWrappedLogo(
     size: Dp,
     containerColor: Color,
     logoTint: Color,
@@ -712,7 +711,7 @@ private fun CoverSlide(monthLabel: String, s: Settings, totalLvl: Int, onPulse: 
         verticalArrangement = Arrangement.Center,
     ) {
         Column(Modifier.widthIn(max = 460.dp).fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            OrionWrappedLogo(
+            KnovaWrappedLogo(
                 size = 152.dp,
                 containerColor = cs.primary,
                 logoTint = cs.onPrimary,
@@ -1306,7 +1305,7 @@ private fun BadgesHeroCarouselSlide(
 ) {
     val cs = MaterialTheme.colorScheme
     val ty = MaterialTheme.typography
-    val unlockedTotal = remember(s) { allUnlockedBadges(s).size }
+    val unlockedTotal = remember(s) { PROFILE_BADGES.size }
     var replayKey by remember { mutableIntStateOf(0) }
 
     Column(
@@ -1455,7 +1454,7 @@ private fun FinaleConstellationSlide(
             verticalArrangement = Arrangement.spacedBy(18.dp),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                OrionWrappedLogo(
+                KnovaWrappedLogo(
                     size = 54.dp,
                     containerColor = cs.primaryContainer,
                     logoTint = cs.onPrimaryContainer,

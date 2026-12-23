@@ -27,7 +27,7 @@ import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureScreenRoboImage
 import store.knova.app.data.Tab
 import store.knova.app.ui.MainViewModel
-import store.knova.app.ui.OrionRoot
+import store.knova.app.ui.KnovaRoot
 import store.knova.app.ui.Overlay
 import org.junit.Assume.assumeTrue
 import org.junit.Rule
@@ -58,7 +58,7 @@ class ShotsTest {
         vm.set { it.copy(hasSeenModernUITutorial = true, seenNativeWelcome = true, seenFlags = it.seenFlags + "tour=1" + "guide=${store.knova.app.ui.STORE_VERSION}", theme = System.getProperty("orion.theme") ?: "light") }
         if (System.getProperty("orion.shots").orEmpty().contains("ann")) vm.announceNow = true
         rule.mainClock.autoAdvance = false
-        rule.setContent { OrionRoot(vm) }
+        rule.setContent { KnovaRoot(vm) }
         var waited = 0L
         while ((vm.loading || vm.allApps().isEmpty()) && waited < 60_000) { pump(500); waited += 500 }
         pump(4000); vm.overlays.clear(); vm.guidePrompt = false; vm.tour = false

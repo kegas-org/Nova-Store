@@ -13,7 +13,7 @@ import java.util.Locale
  * In-app language choice. An empty tag means "follow the system".
  * On Android 13+ the choice is handed to the system per-app language service (the supported
  * languages are declared in res/xml/locales_config.xml); on older versions it is kept in
- * SharedPreferences and applied by OrionActivity.attachBaseContext.
+ * SharedPreferences and applied by KnovaActivity.attachBaseContext.
  */
 object Lang {
     private const val PREFS = "orion_language"

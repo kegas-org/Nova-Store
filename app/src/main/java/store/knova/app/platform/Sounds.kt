@@ -42,7 +42,7 @@ enum class SoundEvent {
 }
 
 /** Zero-latency SFX engine backed by a preloaded SoundPool over the 18 bundled mono WAV assets. */
-object OrionSounds {
+object KnovaSounds {
     /** How long the non-tap sounds wait after process start, so their decode never overlaps the first frames. */
     private const val SFX_PRELOAD_DELAY_MS = 1500L
     private val IS_ROBOLECTRIC = "robolectric".equals(Build.FINGERPRINT, ignoreCase = true)

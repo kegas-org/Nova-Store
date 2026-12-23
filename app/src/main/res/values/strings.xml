@@ -1968,7 +1968,7 @@
     <string name="gate_byok_required">A VirusTotal API key is required before you can scan.</string>
     <string name="gate_checking_newest">Checking Knova Store for the newest build.</string>
     <string name="gate_download_interrupted">Download interrupted. Retry the transfer or save it later.</string>
-    <string name="gate_downloading_update">Downloading OrionStore_9.9.9.apk from the update source.</string>
+    <string name="gate_downloading_update">Downloading KnovaStore_9.9.9.apk from the update source.</string>
     <string name="gate_scanning">Scanning</string>
     <string name="gate_scanning_apk">Scanning the APK before install.</string>
     <string name="gate_update_ready">The update package is ready. Choose the next step.</string>

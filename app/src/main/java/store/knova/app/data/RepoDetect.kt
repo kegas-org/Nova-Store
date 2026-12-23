@@ -186,7 +186,7 @@ object GitlabPace {
     private val gate = Mutex()
     @Volatile private var next = 0L
     @Volatile private var quietUntil = 0L
-    private val headers = mapOf("User-Agent" to "OrionStore", "Accept" to "application/json")
+    private val headers = mapOf("User-Agent" to "KnovaStore", "Accept" to "application/json")
 
     suspend fun text(url: String, extra: Map<String, String> = emptyMap()): String = gate.withLock {
         val now = System.currentTimeMillis()

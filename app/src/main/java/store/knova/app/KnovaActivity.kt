@@ -27,13 +27,13 @@ import androidx.lifecycle.repeatOnLifecycle
 import store.knova.app.platform.Perf
 import store.knova.app.platform.ResultHost
 import store.knova.app.ui.MainViewModel
-import store.knova.app.ui.OrionRoot
+import store.knova.app.ui.KnovaRoot
 import store.knova.app.ui.Store
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
-class OrionActivity : ComponentActivity() {
+class KnovaActivity : ComponentActivity() {
     override fun attachBaseContext(newBase: Context) = super.attachBaseContext(Lang.wrap(newBase))
     private val vm: MainViewModel by viewModels()
     private var pending: ((Int, Intent?) -> Unit)? = null
@@ -65,13 +65,13 @@ class OrionActivity : ComponentActivity() {
         ResultHost.launch = { i, cb -> pending = cb; results.launch(i) }
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) notifPerm.launch(Manifest.permission.POST_NOTIFICATIONS)
         lifecycleScope.launch {
-            repeatOnLifecycle(Lifecycle.State.STARTED) { Store.settings.flow.map { it.highRefreshRate || it.perf == "boost" }.distinctUntilChanged().collect { vm.tracker.setHighRefreshRate(this@OrionActivity, it) } }
+            repeatOnLifecycle(Lifecycle.State.STARTED) { Store.settings.flow.map { it.highRefreshRate || it.perf == "boost" }.distinctUntilChanged().collect { vm.tracker.setHighRefreshRate(this@KnovaActivity, it) } }
         }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) { Store.settings.flow.map { it.immersive }.distinctUntilChanged().collect { applyBars(it) } }
         }
         if (savedInstanceState == null) handle(intent)
-        setContent { OrionRoot(vm) }
+        setContent { KnovaRoot(vm) }
         // Compose paints every pixel from the first frame on, so the window background underneath is never seen: drop it to save a full-screen fill per frame
         window.decorView.post { window.setBackgroundDrawable(null) }
     }
@@ -106,7 +106,7 @@ class OrionActivity : ComponentActivity() {
     }
 
     override fun onResume() { super.onResume(); vm.onResume() }
-    // Frame watchdog: one logcat line every few seconds (tag OrionPerf) so a slow device can be diagnosed with real
+    // Frame watchdog: one logcat line every few seconds (tag KnovaPerf) so a slow device can be diagnosed with real
     // numbers instead of guesses. Only frames that are really drawn reach it, and only while Knova is on screen.
     override fun onStart() { super.onStart(); AutoUpdate.uiVisible = true; Perf.start(window) }
     override fun onStop() { Perf.stop(window); AutoUpdate.uiVisible = false; Store.flush(); super.onStop() }

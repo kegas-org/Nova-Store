@@ -1959,7 +1959,7 @@
     <string name="gate_byok_required">Une clé API VirusTotal est requise avant de pouvoir analyser.</string>
     <string name="gate_checking_newest">Recherche de la version la plus récente dans Knova Store.</string>
     <string name="gate_download_interrupted">Téléchargement interrompu. Relancez le transfert ou enregistrez-le pour plus tard.</string>
-    <string name="gate_downloading_update">Téléchargement de OrionStore_9.9.9.apk depuis la source de mise à jour.</string>
+    <string name="gate_downloading_update">Téléchargement de KnovaStore_9.9.9.apk depuis la source de mise à jour.</string>
     <string name="gate_scanning">Analyse</string>
     <string name="gate_scanning_apk">Analyse de l’APK avant l’installation.</string>
     <string name="gate_update_ready">Le package de mise à jour est prêt. Choisissez l’étape suivante.</string>

@@ -1958,7 +1958,7 @@
     <string name="gate_byok_required">Tarama yapabilmeniz için bir VirusTotal API anahtarı gereklidir.</string>
     <string name="gate_checking_newest">En yeni derleme için Knova Store kontrol ediliyor.</string>
     <string name="gate_download_interrupted">İndirme kesildi. Aktarımı yeniden deneyin veya daha sonra kaydedin.</string>
-    <string name="gate_downloading_update">Güncelleme kaynağından OrionStore_9.9.9.apk indiriliyor.</string>
+    <string name="gate_downloading_update">Güncelleme kaynağından KnovaStore_9.9.9.apk indiriliyor.</string>
     <string name="gate_scanning">Taranıyor</string>
     <string name="gate_scanning_apk">Yüklemeden önce APK taranıyor.</string>
     <string name="gate_update_ready">Güncelleme paketi hazır. Sonraki adımı seçin.</string>

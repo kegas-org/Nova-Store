@@ -85,8 +85,8 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import store.knova.app.platform.DhizukuBridge
 import store.knova.app.platform.Installer
-import store.knova.app.platform.OrionAi
-import store.knova.app.platform.OrionSounds
+import store.knova.app.platform.KnovaAi
+import store.knova.app.platform.KnovaSounds
 import store.knova.app.platform.SoundEvent
 import store.knova.app.platform.WirelessAdb
 import store.knova.app.platform.ResultHost
@@ -903,7 +903,7 @@ fun SettingsScreen(vm: MainViewModel) {
                                 val next = !s.soundEnabled
                                 val updated = vm.s.copy(soundEnabled = next)
                                 vm.set { updated }
-                                if (next) OrionSounds.play(updated, SoundEvent.DOWNLOAD_START, preview = true)
+                                if (next) KnovaSounds.play(updated, SoundEvent.DOWNLOAD_START, preview = true)
                             }
                             Toggle(Sym.NotificationsOff, stringResource(R.string.settings_sound_respect_silent), stringResource(R.string.settings_sound_respect_silent_desc), s.soundRespectSilent) {
                                 vm.set { it.copy(soundRespectSilent = !it.soundRespectSilent) }
@@ -926,10 +926,10 @@ fun SettingsScreen(vm: MainViewModel) {
                                         if (step != vm.s.soundVolume) {
                                             val updated = vm.s.copy(soundVolume = step)
                                             vm.set { updated }
-                                            OrionSounds.play(updated, SoundEvent.VOLUME_ADJUST)
+                                            KnovaSounds.play(updated, SoundEvent.VOLUME_ADJUST)
                                         }
                                     },
-                                    onValueChangeFinished = { OrionSounds.play(vm.s.copy(soundEnabled = true, soundVolumeAdjust = true), SoundEvent.VOLUME_ADJUST, preview = true) },
+                                    onValueChangeFinished = { KnovaSounds.play(vm.s.copy(soundEnabled = true, soundVolumeAdjust = true), SoundEvent.VOLUME_ADJUST, preview = true) },
                                     valueRange = 0f..1f,
                                     steps = 19,
                                 )
@@ -945,7 +945,7 @@ fun SettingsScreen(vm: MainViewModel) {
                                     val turningOn = !cue.checked
                                     val updated = cue.flip(vm.s)
                                     vm.set { updated }
-                                    if (turningOn) OrionSounds.play(updated.copy(soundEnabled = true), cue.event, preview = true)
+                                    if (turningOn) KnovaSounds.play(updated.copy(soundEnabled = true), cue.event, preview = true)
                                 }
                             }
                         }
@@ -985,9 +985,9 @@ fun SettingsScreen(vm: MainViewModel) {
                                 val next = !s.aiSounds
                                 val updated = vm.s.copy(aiSounds = next)
                                 vm.set { updated }
-                                if (next) OrionSounds.play(updated.copy(soundEnabled = true), SoundEvent.AI_RECEIVE, preview = true)
+                                if (next) KnovaSounds.play(updated.copy(soundEnabled = true), SoundEvent.AI_RECEIVE, preview = true)
                             }
-                            SRow(Sym.Key, stringResource(R.string.settings_provider_and_key), OrionAi.provider(s.aiProvider).label + if (vm.ai.ready(s)) stringResource(R.string.settings_connected_suffix) else stringResource(R.string.settings_not_connected_suffix),
+                            SRow(Sym.Key, stringResource(R.string.settings_provider_and_key), KnovaAi.provider(s.aiProvider).label + if (vm.ai.ready(s)) stringResource(R.string.settings_connected_suffix) else stringResource(R.string.settings_not_connected_suffix),
                                 onClick = { modal = "ai" }) { Chevron() }
                             SRow(Sym.Chat, stringResource(R.string.settings_open_orion_ai), stringResource(R.string.settings_find_apps_by_describing_what_you_need), onClick = { vm.close(Overlay.SETTINGS); vm.open(Overlay.AI) }) { Chevron() }
                         }
@@ -1304,7 +1304,7 @@ private val DEFAULT_QUICK = listOf("theme", "autoUpdate", "wifiOnly", "materialY
 
 /** Your tiles on top: hold and drag to reorder (they trade places live), tap to remove. Everything else below: tap to add. */
 @Composable
-private fun QuickTilesSheet(vm: MainViewModel, s: Settings, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+private fun QuickTilesSheet(vm: MainViewModel, s: Settings, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val cs = MaterialTheme.colorScheme
     fun pickedOf(st: Settings) = (st.quickTiles ?: DEFAULT_QUICK).filter { id -> QUICK.any { it.id == id && it.shown(st) } }
     val picked = pickedOf(s)
@@ -1515,7 +1515,7 @@ private fun FeatureTile(icon: ImageVector, title: String, desc: String, c: Color
 /** The download queue as a compact sheet over whatever is open, like the profile card: active downloads, ready installs and pending
  *  updates. Tapping a row opens that app; the sheet closes so the app page lands on top. */
 @Composable
-fun DownloadsSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+fun DownloadsSheet(vm: MainViewModel, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val s = LocalS.current; val d = LocalD.current; val cs = MaterialTheme.colorScheme; val ctx = LocalContext.current
     val activeList = remember(d.activeDownloads) { d.activeDownloads.keys.toList() }
     val readyList = remember(d.readyToInstall) { d.readyToInstall.entries.toList() }
@@ -1810,7 +1810,7 @@ private fun langOptionFor(tag: String): LangChoice {
 }
 
 @Composable
-private fun LanguageSheet(vm: MainViewModel, ctx: android.content.Context, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+private fun LanguageSheet(vm: MainViewModel, ctx: android.content.Context, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val cs = MaterialTheme.colorScheme
     val ty = MaterialTheme.typography
     val close = LocalSheetClose.current
@@ -1883,7 +1883,7 @@ private fun fontSizeLabel(scale: Float): String = when {
 }
 
 @Composable
-private fun FontSizeSheet(vm: MainViewModel, s: Settings, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+private fun FontSizeSheet(vm: MainViewModel, s: Settings, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val cs = MaterialTheme.colorScheme
     val ty = MaterialTheme.typography
     val close = LocalSheetClose.current
@@ -2035,7 +2035,7 @@ private fun DevConfigEditor(vm: MainViewModel, s: Settings) = Section(stringReso
 }
 
 @Composable
-private fun FontSheet(vm: MainViewModel, s: Settings, error: String?, importing: Boolean, onImport: () -> Unit, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+private fun FontSheet(vm: MainViewModel, s: Settings, error: String?, importing: Boolean, onImport: () -> Unit, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     SheetTitle(stringResource(R.string.guide_fonts), Sym.FontDownload, stringResource(R.string.settings_select_app_typeface))
     LazyColumn(Modifier.heightIn(max = 560.dp), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         item {
@@ -2075,7 +2075,7 @@ private fun FontSheet(vm: MainViewModel, s: Settings, error: String?, importing:
 
 /** One-time guided setup for direct installs: Wi-Fi, Developer options, then pairing through the notification shade. */
 @Composable
-internal fun DirectInstallSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+internal fun DirectInstallSheet(vm: MainViewModel, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val ctx = LocalContext.current; val close = LocalSheetClose.current
     val st by WirelessAdb.status.collectAsState()
     var wifi by remember { mutableStateOf(WirelessAdb.onWifi(ctx)) }; var dev by remember { mutableStateOf(WirelessAdb.devOptions(ctx)) }
@@ -2128,7 +2128,7 @@ private fun SetupStep(n: Int, title: String, desc: String, done: Boolean, action
 )
 
 @Composable
-private fun InstallerSheet(vm: MainViewModel, s: Settings, step: String, setStep: (String) -> Unit, list: List<Installer>, loading: Boolean, error: String?, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+private fun InstallerSheet(vm: MainViewModel, s: Settings, step: String, setStep: (String) -> Unit, list: List<Installer>, loading: Boolean, error: String?, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     Row(Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
         BackHandler(step == "specific") { setStep("mode") }
         Text(stringResource(R.string.settings_choose_installer), Modifier.weight(1f).padding(start = 12.dp), style = MaterialTheme.typography.headlineSmallEmphasized)
@@ -2173,7 +2173,7 @@ private fun InstallerRow(vm: MainViewModel, ins: Installer, selected: Boolean, h
 }
 
 @Composable
-private fun ScannerSheet(apps: List<AppItem>, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+private fun ScannerSheet(apps: List<AppItem>, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var scanning by remember { mutableStateOf(false) }; var done by remember { mutableStateOf(false) }
@@ -2293,7 +2293,7 @@ private fun DockPicker(vm: MainViewModel, s: Settings) = Section(stringResource(
 }
 
 @Composable
-private fun DoubleDockSheet(vm: MainViewModel, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+private fun DoubleDockSheet(vm: MainViewModel, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val s = LocalS.current; val cs = MaterialTheme.colorScheme
     val (dock1, dock2) = s.activeDocks()
     val meta = remember {

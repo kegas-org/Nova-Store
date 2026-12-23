@@ -1638,7 +1638,7 @@ private fun comparePrerelease(a: String, b: String): Int {
     }
     return 0
 }
-fun forcedStoreFileName(v: String) = "OrionStore_$v.apk"
+fun forcedStoreFileName(v: String) = "KnovaStore_$v.apk"
 fun canResumeForcedUpdate(snap: ForcedSnapshot?, cur: String, target: String?, min: String?): Boolean =
     snap != null && snap.schemaVersion == 1 && !target.isNullOrEmpty() && (shouldForceStoreUpdate(cur, min) || isStoreUpdateAvailable(cur, target)) &&
         snap.downloadCompleted && snap.targetVersion == target

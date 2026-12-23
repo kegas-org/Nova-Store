@@ -672,7 +672,7 @@ fun DetailScreen(vm: MainViewModel, base: AppItem) {
         }
     }
 
-    if (versions) OrionSheet({ versions = false }) {
+    if (versions) KnovaSheet({ versions = false }) {
         SheetTitle(stringResource(R.string.detail_select_version), Sym.History, stringResource(R.string.detail_choose_your_release_channel))
         val versionCap = (app.availableVersions.size * 76).coerceAtMost((LocalConfiguration.current.screenHeightDp * 0.62f).toInt()).coerceAtLeast(88).dp
         // The check mark follows the version Knova is targeting, so the installed one is labelled separately. Only the first
@@ -694,7 +694,7 @@ fun DetailScreen(vm: MainViewModel, base: AppItem) {
         }
     }
 
-    if (variants) OrionSheet({ variants = false; target = null }) {
+    if (variants) KnovaSheet({ variants = false; target = null }) {
         val (raw, abis) = remember { vm.tracker.deviceArch() }
         val baseOpt = activeTarget ?: shown
         var showAllApks by remember(variants, baseOpt?.tag, baseOpt?.version) { mutableStateOf(false) }
@@ -1011,7 +1011,7 @@ fun Lightbox(shots: List<String>, start: Int, onClose: () -> Unit) = Dialog(onCl
 }
 
 @Composable
-private fun ShareLinksSheet(vm: MainViewModel, app: AppItem, onDismiss: () -> Unit) = OrionSheet(onDismiss) {
+private fun ShareLinksSheet(vm: MainViewModel, app: AppItem, onDismiss: () -> Unit) = KnovaSheet(onDismiss) {
     val clip = LocalClipboardManager.current; val cs = MaterialTheme.colorScheme
     var open by remember { mutableStateOf<String?>(null) }; var copied by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(copied) { if (copied != null) { delay(2000); copied = null } }

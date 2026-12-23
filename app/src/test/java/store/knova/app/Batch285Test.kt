@@ -5,7 +5,7 @@ import android.util.Base64
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import store.knova.app.data.*
-import store.knova.app.platform.OrionSounds
+import store.knova.app.platform.KnovaSounds
 import store.knova.app.platform.SoundEvent
 import store.knova.app.ui.MainViewModel
 import store.knova.app.ui.identityExport
@@ -96,24 +96,24 @@ class Batch285Test {
         assertTrue(defaults.soundEnabled)
         assertEquals(0.7f, defaults.soundVolume, 0.001f)
         SoundEvent.entries.forEach { ev ->
-            assertTrue("Expected $ev enabled by default", OrionSounds.isEnabled(defaults, ev))
+            assertTrue("Expected $ev enabled by default", KnovaSounds.isEnabled(defaults, ev))
         }
 
         val masterOff = defaults.copy(soundEnabled = false)
         SoundEvent.entries.forEach { ev ->
-            assertFalse("Expected $ev disabled when master is off", OrionSounds.isEnabled(masterOff, ev))
+            assertFalse("Expected $ev disabled when master is off", KnovaSounds.isEnabled(masterOff, ev))
         }
 
         val noClicks = defaults.copy(soundClick = false, soundApkDelete = false)
-        assertFalse(OrionSounds.isEnabled(noClicks, SoundEvent.CLICK))
-        assertFalse(OrionSounds.isEnabled(noClicks, SoundEvent.APK_DELETE))
-        assertTrue(OrionSounds.isEnabled(noClicks, SoundEvent.DOWNLOAD_START))
-        assertTrue(OrionSounds.isEnabled(noClicks, SoundEvent.DOWNLOAD_END))
-        assertTrue(OrionSounds.isEnabled(noClicks, SoundEvent.APP_INSTALL))
-        assertTrue(OrionSounds.isEnabled(noClicks, SoundEvent.ORBIT_ADD))
-        assertTrue(OrionSounds.isEnabled(noClicks, SoundEvent.APP_SUBMIT))
-        assertTrue(OrionSounds.isEnabled(noClicks, SoundEvent.LEADERBOARD_SUBMIT))
-        assertTrue(OrionSounds.isEnabled(noClicks, SoundEvent.APP_UNINSTALL))
+        assertFalse(KnovaSounds.isEnabled(noClicks, SoundEvent.CLICK))
+        assertFalse(KnovaSounds.isEnabled(noClicks, SoundEvent.APK_DELETE))
+        assertTrue(KnovaSounds.isEnabled(noClicks, SoundEvent.DOWNLOAD_START))
+        assertTrue(KnovaSounds.isEnabled(noClicks, SoundEvent.DOWNLOAD_END))
+        assertTrue(KnovaSounds.isEnabled(noClicks, SoundEvent.APP_INSTALL))
+        assertTrue(KnovaSounds.isEnabled(noClicks, SoundEvent.ORBIT_ADD))
+        assertTrue(KnovaSounds.isEnabled(noClicks, SoundEvent.APP_SUBMIT))
+        assertTrue(KnovaSounds.isEnabled(noClicks, SoundEvent.LEADERBOARD_SUBMIT))
+        assertTrue(KnovaSounds.isEnabled(noClicks, SoundEvent.APP_UNINSTALL))
 
         val custom = Settings(
             soundEnabled = true,
@@ -166,16 +166,16 @@ class Batch285Test {
             soundInstallBlocked = false,
             soundVolumeAdjust = false,
         )
-        assertFalse(OrionSounds.isEnabled(custom, SoundEvent.DIAL_TICK))
-        assertFalse(OrionSounds.isEnabled(custom, SoundEvent.DOCK_SWIPE_UP))
-        assertFalse(OrionSounds.isEnabled(custom, SoundEvent.DOCK_SWIPE_LEFT))
-        assertFalse(OrionSounds.isEnabled(custom, SoundEvent.PULL_REFRESH))
-        assertFalse(OrionSounds.isEnabled(custom, SoundEvent.SEARCH_ACTIVATE))
-        assertFalse(OrionSounds.isEnabled(custom, SoundEvent.SCREENSHOT_SCROLL))
-        assertFalse(OrionSounds.isEnabled(custom, SoundEvent.WISHLIST_ADD))
-        assertFalse(OrionSounds.isEnabled(custom, SoundEvent.UPDATE_AVAILABLE))
-        assertFalse(OrionSounds.isEnabled(custom, SoundEvent.INSTALL_BLOCKED))
-        assertFalse(OrionSounds.isEnabled(custom, SoundEvent.VOLUME_ADJUST))
+        assertFalse(KnovaSounds.isEnabled(custom, SoundEvent.DIAL_TICK))
+        assertFalse(KnovaSounds.isEnabled(custom, SoundEvent.DOCK_SWIPE_UP))
+        assertFalse(KnovaSounds.isEnabled(custom, SoundEvent.DOCK_SWIPE_LEFT))
+        assertFalse(KnovaSounds.isEnabled(custom, SoundEvent.PULL_REFRESH))
+        assertFalse(KnovaSounds.isEnabled(custom, SoundEvent.SEARCH_ACTIVATE))
+        assertFalse(KnovaSounds.isEnabled(custom, SoundEvent.SCREENSHOT_SCROLL))
+        assertFalse(KnovaSounds.isEnabled(custom, SoundEvent.WISHLIST_ADD))
+        assertFalse(KnovaSounds.isEnabled(custom, SoundEvent.UPDATE_AVAILABLE))
+        assertFalse(KnovaSounds.isEnabled(custom, SoundEvent.INSTALL_BLOCKED))
+        assertFalse(KnovaSounds.isEnabled(custom, SoundEvent.VOLUME_ADJUST))
 
         val restored = identityImport(identityExport(custom, emptyList(), 777_000L), Settings()).settings
         assertFalse(restored.soundDialTick)
@@ -413,12 +413,12 @@ class Batch285Test {
 
     @Test fun scrollSoundEventsAndSettingsBackupRoundTrip() {
         val base = Settings(soundRecommendedScroll = false, soundCardRowScroll = true)
-        assertFalse(OrionSounds.isEnabled(base, SoundEvent.RECOMMENDED_SCROLL))
-        assertTrue(OrionSounds.isEnabled(base, SoundEvent.CARD_ROW_SCROLL))
+        assertFalse(KnovaSounds.isEnabled(base, SoundEvent.RECOMMENDED_SCROLL))
+        assertTrue(KnovaSounds.isEnabled(base, SoundEvent.CARD_ROW_SCROLL))
 
         val toggled = Settings(soundRecommendedScroll = true, soundCardRowScroll = false)
-        assertTrue(OrionSounds.isEnabled(toggled, SoundEvent.RECOMMENDED_SCROLL))
-        assertFalse(OrionSounds.isEnabled(toggled, SoundEvent.CARD_ROW_SCROLL))
+        assertTrue(KnovaSounds.isEnabled(toggled, SoundEvent.RECOMMENDED_SCROLL))
+        assertFalse(KnovaSounds.isEnabled(toggled, SoundEvent.CARD_ROW_SCROLL))
 
         val raw = identityExport(toggled, emptyList(), 0L, emptyList())
         val restored = identityImport(raw, Settings())

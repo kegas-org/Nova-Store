@@ -872,7 +872,7 @@ internal fun WrappedShareCardCanvas(
                                 Text(pilotName, style = ty.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text("$monthShort · Lv $totalLvl", style = ty.labelSmall, color = cs.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
-                            OrionWrappedLogo(size = 38.dp, containerColor = cs.primary, logoTint = cs.onPrimary)
+                            KnovaWrappedLogo(size = 38.dp, containerColor = cs.primary, logoTint = cs.onPrimary)
                         }
 
                         // Center Hero Row: XP Pill + symmetrical 1:1 Ads Cookie9Sided
@@ -934,7 +934,7 @@ private fun ShareCardHeaderRow(monthLabel: String, totalLvl: Int, logoSize: Dp) 
     val cs = MaterialTheme.colorScheme
     val ty = MaterialTheme.typography
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-        OrionWrappedLogo(size = logoSize, containerColor = cs.primary, logoTint = cs.onPrimary)
+        KnovaWrappedLogo(size = logoSize, containerColor = cs.primary, logoTint = cs.onPrimary)
         Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.wrapped_title).uppercase(Locale.getDefault()), style = ty.labelSmall, color = cs.primary, letterSpacing = 1.sp)
             Text(monthLabel, style = ty.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
